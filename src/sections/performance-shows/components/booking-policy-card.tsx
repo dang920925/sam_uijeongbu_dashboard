@@ -15,6 +15,7 @@ import { FormField } from '@/src/components/form-field';
 import { Iconify } from '@/src/components/iconify';
 import { Typo } from '@/src/components/typo';
 import { ShowsSectionCard } from '@/src/sections/performance-shows/components/shows-section-card';
+import { READINESS_ANCHOR } from '@/src/sections/performance-shows/utils/booking-readiness';
 import { UnitAdornment } from '@/src/sections/performance-shows/components/unit-adornment';
 import {
   POLICY_INQUIRY_MAX,
@@ -47,6 +48,7 @@ export function BookingPolicyCard({ policyForm }: BookingPolicyCardProps) {
       title={MSG_D11.POLICY_TITLE}
       subtitle={MSG_D11.POLICY_SUBTITLE}
       titleId={titleId}
+      anchorId={READINESS_ANCHOR.policy}
     >
       <form
         noValidate

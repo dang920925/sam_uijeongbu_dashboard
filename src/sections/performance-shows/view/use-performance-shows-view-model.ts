@@ -12,6 +12,7 @@
 //   "좌석 배치" → 배치 편집기(use-seat-layout-editor).
 // - (U48) 회차 출연 팀: 팀 목록은 캐스트 사진 조회의 teams(폐기 안 된 팀, 라벨 순 — 팀 비밀번호 키와 무관).
 //   목록 칸에서 바꾸면 바로 PATCH teamAccountId(진행 중엔 바뀔 값을 미리 보임), 수정 다이얼로그에도 같은 칸.
+// - (U66) "모든 회차에 한 번에 적용": use-show-bulk-dialog(좌석 지정 공연이면 좌석 수 칸을 막는다).
 // ----------------------------------------------------------------------
 import { useState } from 'react';
 
@@ -35,6 +36,7 @@ import { toShowRowDisplay } from '@/src/sections/performance-shows/utils/show-ro
 import { useBookingPolicyForm } from '@/src/sections/performance-shows/view/use-booking-policy-form';
 import { useInviterPriceForm } from '@/src/sections/performance-shows/view/use-inviter-price-form';
 import { useSeatLayoutEditor } from '@/src/sections/performance-shows/view/use-seat-layout-editor';
+import { useShowBulkDialog } from '@/src/sections/performance-shows/view/use-show-bulk-dialog';
 import { useShowDialog } from '@/src/sections/performance-shows/view/use-show-dialog';
 import { MSG_COMMON } from '@/src/shared/messages/common';
 import { MSG_D11 } from '@/src/shared/messages/d11';
@@ -112,6 +114,7 @@ export function usePerformanceShowsViewModel(performanceId: string) {
   const seatLayout = useSeatLayoutEditor(rows);
   const seatSelectionEnabled =
     seatSet ?? performanceQuery.data?.seatSelectionEnabled ?? false;
+  const bulkDialog = useShowBulkDialog(shows, seatSelectionEnabled);
 
   const handleToggle = (id: string, isStopped: boolean) => {
     if (toggle.isPending) return;
@@ -174,6 +177,7 @@ export function usePerformanceShowsViewModel(performanceId: string) {
       onSeatLayout: seatSelectionEnabled ? seatLayout.onOpen : undefined,
       togglingId: pendingToggle?.id ?? null,
       onAdd: showDialog.onOpenCreate,
+      onBulk: bulkDialog.onOpen,
       onEdit: (id: string) => {
         const target = shows.find((show) => show.id === id);
         if (target) showDialog.onOpenEdit(target);
@@ -195,6 +199,7 @@ export function usePerformanceShowsViewModel(performanceId: string) {
       label: MSG_D11.TEAM_NAME(team.label),
     })),
     showDialog,
+    bulkDialog,
     classOptions: (classesQuery.data ?? []).map((item) => ({
       value: item.id,
       label: item.name,

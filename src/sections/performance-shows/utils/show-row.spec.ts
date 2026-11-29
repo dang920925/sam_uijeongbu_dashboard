@@ -75,7 +75,7 @@ describe('show-row', () => {
       seatsTotalText: '총 -석',
       cardMeta: ['오픈 -'],
       stateLabel: '준비 중',
-      missingText: '빈 칸: 좌석 수, 오픈 시각',
+      missingText: '빈 칸: 좌석 수, 오픈 시각, 예매 설정, 가격',
     });
     const closed = toShowRowDisplay({
       ...SHOW,

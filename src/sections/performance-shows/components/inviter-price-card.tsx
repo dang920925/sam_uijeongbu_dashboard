@@ -13,6 +13,7 @@ import { useId } from 'react';
 import { FormField } from '@/src/components/form-field';
 import { Typo } from '@/src/components/typo';
 import { ShowsSectionCard } from '@/src/sections/performance-shows/components/shows-section-card';
+import { READINESS_ANCHOR } from '@/src/sections/performance-shows/utils/booking-readiness';
 import { UnitAdornment } from '@/src/sections/performance-shows/components/unit-adornment';
 import type { InviterPriceFormState } from '@/src/sections/performance-shows/view/use-inviter-price-form';
 import { MSG_BOOKING } from '@/src/shared/messages/booking';
@@ -34,6 +35,7 @@ export function InviterPriceCard({ priceForm }: InviterPriceCardProps) {
       title={MSG_D11.PRICE_TITLE}
       subtitle={MSG_D11.PRICE_SUBTITLE}
       titleId={titleId}
+      anchorId={READINESS_ANCHOR.price}
     >
       <form
         noValidate

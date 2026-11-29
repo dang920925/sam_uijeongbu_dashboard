@@ -4,6 +4,8 @@
 //   회차 응답에 섞여 옴)는 한 번만, 회차 필드는 회차마다 세어 "예매 오픈 시각(회차 4개)"(designer 시안 not-ready 순서).
 // - 회차가 없으면 알림을 숨긴다(designer §13.7.3 1.4 empty — 회차 0 이면 info 문구가 거짓, §13.5 6 사용자 확인 대상).
 // - 모르는 필드 이름은 이름 그대로 보인다(감추지 않음).
+// - (U66) 공연 단위 빈 칸(예매 설정·가격)이 있으면 알림에 "어디서 채우는지" 한 줄과 카드로 가는 링크를 붙이고,
+//   회차 행 빈 칸에도 '예매 설정'·'가격'을 묶음 이름으로 적는다(회차만 고쳐서는 '준비 중'이 안 풀리는 이유가 보이게).
 // ----------------------------------------------------------------------
 import { MSG_D11 } from '@/src/shared/messages/d11';
 
@@ -23,9 +25,23 @@ export const PRICE_FIELDS = ['basePrice', 'samRelatedPrice'] as const;
 /** 회차 필드 표시 순서 */
 const SHOW_FIELD_ORDER = ['totalSeats', 'bookingOpenAt', 'seatMap'];
 
+/** (U66) 알림 링크 대상 카드 앵커 id */
+export const READINESS_ANCHOR = {
+  policy: 'booking-policy',
+  price: 'booking-price',
+} as const;
+
+export interface ReadinessLink {
+  href: string;
+  label: string;
+}
+
 export interface ReadinessNotice {
   tone: 'warning' | 'info';
   message: string;
+  /** (U66) 공연 단위 빈 칸이 어디서 채우는지 — 없으면 빈 배열 */
+  hints: string[];
+  links: ReadinessLink[];
 }
 
 const isPerformanceField = (field: string) =>
@@ -45,15 +61,22 @@ export function showOnlyMissingFields(missingFields: string[]): string[] {
   return [...new Set(own)].sort((a, b) => rank(a) - rank(b));
 }
 
-/** 회차 행 "빈 칸: 오픈 시각" — 없으면 null */
+const hasAny = (fields: string[], group: readonly string[]) =>
+  fields.some((field) => group.includes(field));
+
+/** 회차 행 "빈 칸: 오픈 시각, 예매 설정" — 공연 단위는 카드 이름 하나로 묶는다. 없으면 null */
 export function toRowMissingText(missingFields: string[]): string | null {
-  const fields = showOnlyMissingFields(missingFields);
-  if (fields.length === 0) return null;
-  return MSG_D11.ROW_MISSING(
-    fields
-      .map((field) => labelOf(MSG_D11.ROW_MISSING_LABEL, field))
-      .join(MSG_D11.LIST_SEPARATOR)
-  );
+  const items = [
+    ...showOnlyMissingFields(missingFields).map((field) =>
+      labelOf(MSG_D11.ROW_MISSING_LABEL, field)
+    ),
+    ...(hasAny(missingFields, POLICY_FIELDS)
+      ? [MSG_D11.ROW_MISSING_POLICY]
+      : []),
+    ...(hasAny(missingFields, PRICE_FIELDS) ? [MSG_D11.ROW_MISSING_PRICE] : []),
+  ];
+  if (items.length === 0) return null;
+  return MSG_D11.ROW_MISSING(items.join(MSG_D11.LIST_SEPARATOR));
 }
 
 export function buildReadinessNotice(
@@ -61,8 +84,11 @@ export function buildReadinessNotice(
   showsMissingFields: string[][]
 ): ReadinessNotice | null {
   if (showsMissingFields.length === 0) return null;
-  const policyItems = POLICY_FIELDS.filter((field) =>
-    policyMissingFields.includes(field)
+  // 예매 설정 응답 + 회차 응답에 섞여 온 공연 설정 필드(둘 중 하나라도 비었다고 하면 보인다)
+  const policyItems = POLICY_FIELDS.filter(
+    (field) =>
+      policyMissingFields.includes(field) ||
+      showsMissingFields.some((fields) => fields.includes(field))
   ).map((field) => labelOf(MSG_D11.MISSING_LABEL, field));
 
   const tierItems = PRICE_FIELDS.filter((field) =>
@@ -84,10 +110,34 @@ export function buildReadinessNotice(
 
   const items = [...policyItems, ...tierItems, ...showItems];
   if (items.length > 0) {
+    const needPolicy = policyItems.length > 0;
+    const needPrice = tierItems.length > 0;
     return {
       tone: 'warning',
       message: MSG_D11.NOTICE_MISSING(items.join(MSG_D11.LIST_SEPARATOR)),
+      hints: [
+        ...(needPolicy ? [MSG_D11.NOTICE_WHERE_POLICY] : []),
+        ...(needPrice ? [MSG_D11.NOTICE_WHERE_PRICE] : []),
+      ],
+      links: [
+        ...(needPolicy
+          ? [
+              {
+                href: `#${READINESS_ANCHOR.policy}`,
+                label: MSG_D11.NOTICE_GO_POLICY,
+              },
+            ]
+          : []),
+        ...(needPrice
+          ? [
+              {
+                href: `#${READINESS_ANCHOR.price}`,
+                label: MSG_D11.NOTICE_GO_PRICE,
+              },
+            ]
+          : []),
+      ],
     };
   }
-  return { tone: 'info', message: MSG_D11.NOTICE_READY };
+  return { tone: 'info', message: MSG_D11.NOTICE_READY, hints: [], links: [] };
 }

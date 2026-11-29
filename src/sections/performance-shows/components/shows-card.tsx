@@ -6,6 +6,7 @@
 // 빈 회차 "등록된 회차가 없습니다", 바닥 안내(일정 자동 연동 없음). props 만으로 렌더.
 // (U35) 좌석 지정이 켜진 공연은 행 동작에 "좌석 배치"(의자 아이콘).
 // (U48) 공연에 팀이 있으면 '출연 팀' 열(선택 칸 — 팀 미정 · A팀 …, 바꾸면 바로 저장). 카드도 같은 칸.
+// (U66) 회차가 있으면 머리에 "모든 회차에 한 번에 적용"(일괄 설정 다이얼로그) — "회차 추가" 앞.
 // ----------------------------------------------------------------------
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -31,6 +32,8 @@ interface ShowsCardProps {
   rows: ShowRowDisplay[];
   togglingId: string | null;
   onAdd: () => void;
+  /** (U66) 일괄 설정 다이얼로그 열기 */
+  onBulk: () => void;
   onEdit: (id: string) => void;
   onDelete: (id: string) => void;
   onToggleStop: (id: string, isStopped: boolean) => void;
@@ -48,6 +51,7 @@ export function ShowsCard({
   rows,
   togglingId,
   onAdd,
+  onBulk,
   onEdit,
   onDelete,
   onToggleStop,
@@ -251,14 +255,27 @@ export function ShowsCard({
       titleId={titleId}
       isFlush
       action={
-        <Button
-          variant='contained'
-          size='small'
-          onClick={onAdd}
-          startIcon={<Iconify icon='solar:calendar-add-linear' />}
-        >
-          {MSG_D11.SHOW_ADD}
-        </Button>
+        <div className='flex flex-wrap justify-end gap-2'>
+          {rows.length > 0 ? (
+            <Button
+              variant='outlined'
+              color='inherit'
+              size='small'
+              onClick={onBulk}
+              startIcon={<Iconify icon='solar:list-check-linear' />}
+            >
+              {MSG_D11.BULK_OPEN}
+            </Button>
+          ) : null}
+          <Button
+            variant='contained'
+            size='small'
+            onClick={onAdd}
+            startIcon={<Iconify icon='solar:calendar-add-linear' />}
+          >
+            {MSG_D11.SHOW_ADD}
+          </Button>
+        </div>
       }
       footer={
         <Box

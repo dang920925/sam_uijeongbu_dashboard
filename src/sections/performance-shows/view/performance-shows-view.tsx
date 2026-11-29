@@ -4,7 +4,7 @@
 // SCR-D11 회차·예매 설정 View — props 만으로 렌더(가공·API 없음).
 // 머리(공연 상세 머리 + 탭 '회차·예매') → 본문: 로딩 스켈레톤 / 오류 "다시 시도" 카드 /
 // 준비 상태 알림 → 예매 설정 카드 → 좌석 지정 → 가격 카드(U41 기본가·SAM 관계자가) → 회차 관리 카드.
-// + 회차 다이얼로그 · 회차 삭제 확인.
+// + 회차 다이얼로그 · (U66) 모든 회차에 한 번에 적용 다이얼로그 · 회차 삭제 확인.
 // ----------------------------------------------------------------------
 import Card from '@mui/material/Card';
 import Skeleton from '@mui/material/Skeleton';
@@ -20,6 +20,7 @@ import { PerformanceShowsSkeleton } from '@/src/sections/performance-shows/compo
 import { ReadinessNotice } from '@/src/sections/performance-shows/components/readiness-notice';
 import { SeatLayoutDialog } from '@/src/sections/performance-shows/components/seat-layout-dialog';
 import { SeatSelectionCard } from '@/src/sections/performance-shows/components/seat-selection-card';
+import { ShowBulkDialog } from '@/src/sections/performance-shows/components/show-bulk-dialog';
 import { ShowDialog } from '@/src/sections/performance-shows/components/show-dialog';
 import { ShowsCard } from '@/src/sections/performance-shows/components/shows-card';
 import type { PerformanceShowsViewModel } from '@/src/sections/performance-shows/view/use-performance-shows-view-model';
@@ -48,7 +49,12 @@ export function PerformanceShowsView({
     ) : (
       <>
         {vm.notice ? (
-          <ReadinessNotice tone={vm.notice.tone} message={vm.notice.message} />
+          <ReadinessNotice
+            tone={vm.notice.tone}
+            message={vm.notice.message}
+            hints={vm.notice.hints}
+            links={vm.notice.links}
+          />
         ) : null}
         <BookingPolicyCard policyForm={vm.policyForm} />
         <SeatSelectionCard {...vm.seatSelection} />
@@ -57,6 +63,7 @@ export function PerformanceShowsView({
           rows={vm.showsSection.rows}
           togglingId={vm.showsSection.togglingId}
           onAdd={vm.showsSection.onAdd}
+          onBulk={vm.showsSection.onBulk}
           onEdit={vm.showsSection.onEdit}
           onDelete={vm.showsSection.onDelete}
           onToggleStop={vm.showsSection.onToggleStop}
@@ -83,6 +90,7 @@ export function PerformanceShowsView({
         classOptions={vm.classOptions}
         teamOptions={vm.teamOptions}
       />
+      <ShowBulkDialog dialog={vm.bulkDialog} />
       <SeatLayoutDialog {...vm.seatLayout} />
       <ConfirmDialog
         open={vm.deleteConfirm.isOpen}

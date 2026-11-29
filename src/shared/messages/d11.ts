@@ -247,4 +247,61 @@ export const MSG_D11 = {
   TEAM_HELP:
     '고르면 홈페이지 캐스트에서 이 회차가 그 팀 탭에 묶이고, 회차 캐스트도 그 팀 배우로 보여요.',
   TEAM_CREATE_HELP: '출연 팀은 회차를 등록한 뒤 수정에서 고를 수 있어요.',
+
+  /**
+   * (U66) 준비 상태 알림 — 공연 단위 빈 칸이 어디서 채우는지 가리킨다(사용자 요청 2026-11-30 "설정을 한 번에", 제안 문구).
+   * 회차 missingFields 에 섞여 오는 입금 기한·취소·환불 규정 등은 회차가 아니라 이 공연의 '예매 설정' 카드 값이다.
+   */
+  NOTICE_WHERE_POLICY:
+    "입금 은행·입금 기한·취소·환불 규정 같은 항목은 회차가 아니라 이 공연의 '예매 설정'에서 한 번만 채우면 모든 회차에 적용됩니다.",
+  NOTICE_WHERE_PRICE: "기본가·SAM 관계자가는 '가격' 카드에서 채웁니다.",
+  NOTICE_GO_POLICY: '예매 설정으로 이동',
+  NOTICE_GO_PRICE: '가격으로 이동',
+  /** 회차 행 빈 칸 — 공연 단위 묶음 이름(카드 제목 그대로) */
+  ROW_MISSING_POLICY: '예매 설정',
+  ROW_MISSING_PRICE: '가격',
+
+  /** (U66) 회차 일괄 설정 — 사용자 요청 2026-11-30 "왜 회차별이죠? 일괄로 해야 하는데"(제안 문구) */
+  BULK_OPEN: '모든 회차에 한 번에 적용',
+  BULK_TITLE: '모든 회차에 한 번에 적용',
+  BULK_INTRO:
+    '바꿀 항목만 고르세요. 고르지 않은 항목은 회차마다 지금 값 그대로 둡니다.',
+  BULK_FIELDS: '바꿀 항목',
+  BULK_APPLY_SEATS: '총 좌석 수 바꾸기',
+  BULK_APPLY_OPEN: '예매 오픈 시각 바꾸기',
+  BULK_APPLY_VENUE: '장소 바꾸기',
+  BULK_SEATS: '총 좌석 수',
+  BULK_SEATS_LOCKED:
+    '좌석 지정 예매가 켜져 있어 좌석 수는 회차별 좌석 배치로 정해집니다. 여기서는 바꿀 수 없습니다.',
+  BULK_OPEN_DATE: '예매 오픈 날짜',
+  BULK_OPEN_TIME: '예매 오픈 시각',
+  BULK_OPEN_NOW: '지금',
+  BULK_OPEN_HELP: '한국 시간 기준입니다.',
+  BULK_BOOKING: '예매 받기',
+  BULK_BOOKING_KEEP: '그대로',
+  BULK_BOOKING_ON: '켜기',
+  BULK_BOOKING_OFF: '끄기(예매 중지)',
+  BULK_VENUE: '장소',
+  BULK_TARGETS: '적용할 회차',
+  BULK_TARGETS_COUNT: (selected: number, total: number) =>
+    `${total}개 중 ${selected}개 선택`,
+  BULK_SELECT_ALL: '전체 선택',
+  BULK_SELECT_NONE: '전체 해제',
+  BULK_EXCLUDED_NOTE:
+    '이미 시작했거나 종료된 회차는 기본으로 빠져 있습니다. 필요하면 직접 고르세요.',
+  BULK_REASON_PAST: '지난 회차',
+  BULK_REASON_COMPLETED: '종료',
+  BULK_NO_FIELD: '바꿀 항목을 하나 이상 골라주세요',
+  BULK_NO_TARGET: '적용할 회차를 하나 이상 골라주세요',
+  BULK_VENUE_REQUIRED: '장소를 입력해주세요',
+  BULK_SEATS_REQUIRED: '좌석 수를 입력해주세요',
+  BULK_OPEN_REQUIRED: '오픈 날짜와 시각을 모두 입력해주세요',
+  BULK_SUBMIT: (count: number) => `회차 ${count}개에 적용`,
+  BULK_PROGRESS: (done: number, total: number) =>
+    `적용하는 중… ${done}/${total}`,
+  BULK_DONE: (count: number) => `회차 ${count}개에 적용했습니다`,
+  BULK_PARTIAL: (ok: number, failed: number) =>
+    `${ok}개는 적용했고 ${failed}개는 적용하지 못했습니다. 실패한 회차만 다시 시도할 수 있습니다.`,
+  BULK_FAILED_ITEM: (show: string, message: string) => `${show} — ${message}`,
+  BULK_TARGET_ARIA: (show: string) => `적용 대상 ${show}`,
 } as const;

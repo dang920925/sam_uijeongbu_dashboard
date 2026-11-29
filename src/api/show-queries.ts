@@ -14,8 +14,10 @@ import {
   saveShow,
   saveShowBookingEnabled,
   saveShowTeam,
+  saveShowsInOrder,
 } from '@/src/api/show';
 import type { ShowFormInput } from '@/src/api/show-mapper';
+import type { ShowPatchRequest } from '@/src/types/booking';
 import { isNotFoundError } from '@/src/utils/api-error-message';
 
 export const showKeys = {
@@ -82,6 +84,26 @@ export function useSaveShowTeam() {
       id: string;
       teamAccountId: string | null;
     }) => saveShowTeam(id, teamAccountId),
+    onSettled: invalidate,
+  });
+}
+
+/**
+ * (U66) 회차 일괄 설정 — 고른 회차에 같은 PATCH 를 차례로. 일부가 실패해도 성공한 것은 남기고(되돌리지 않음)
+ * 끝나면 목록을 다시 받는다. 결과(회차별 성공·실패)는 mutateAsync 값으로 돌려준다.
+ */
+export function useSaveShowsBulk() {
+  const invalidate = useInvalidateBooking();
+  return useMutation({
+    mutationFn: ({
+      ids,
+      patch,
+      onProgress,
+    }: {
+      ids: string[];
+      patch: ShowPatchRequest;
+      onProgress?: (done: number) => void;
+    }) => saveShowsInOrder(ids, patch, onProgress),
     onSettled: invalidate,
   });
 }

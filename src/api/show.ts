@@ -73,6 +73,44 @@ export async function saveShowTeam(
   );
 }
 
+/** (U66) 고른 칸만 PATCH(일괄 설정 — 본문은 utils/show-bulk 가 만든다) */
+export async function saveShowFields(
+  id: string,
+  patch: ShowPatchRequest
+): Promise<Show> {
+  return fromAdminShowItemResponse(
+    await apiPatch<AdminShowItemResponse>(endpoints.shows.detail(id), patch)
+  );
+}
+
+export interface ShowBulkResult {
+  id: string;
+  /** null = 성공 */
+  error: unknown;
+}
+
+/**
+ * (U66) 여러 회차에 같은 PATCH 를 차례로(동시 1개) — 하나가 실패해도 나머지는 계속, 되돌리지 않는다.
+ * 서버에 일괄 API 가 없어 회차 PATCH 를 그대로 쓴다(서버 변경 없음).
+ */
+export async function saveShowsInOrder(
+  ids: string[],
+  patch: ShowPatchRequest,
+  onProgress?: (done: number) => void
+): Promise<ShowBulkResult[]> {
+  const results: ShowBulkResult[] = [];
+  for (const id of ids) {
+    try {
+      await saveShowFields(id, patch);
+      results.push({ id, error: null });
+    } catch (error) {
+      results.push({ id, error });
+    }
+    onProgress?.(results.length);
+  }
+  return results;
+}
+
 export async function deleteShow(id: string): Promise<void> {
   await apiDelete(endpoints.shows.detail(id));
 }
