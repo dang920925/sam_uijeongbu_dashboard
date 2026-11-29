@@ -8,7 +8,7 @@ import {
 } from '@/src/sections/performance-cast/utils/cast-rows';
 import type { Member } from '@/src/types/member';
 
-const ON = { castPublic: true, performanceVisible: true };
+const ON = { performanceVisible: true, bookingOpen: true };
 const member = (id: string, overrides: Partial<Member> = {}): Member => ({
   id,
   name: `fixture-${id}`,
@@ -69,7 +69,7 @@ describe('toRoleRows', () => {
     expect(rows[1]).toMatchObject({
       label: '햄릿',
       canMoveDown: false,
-      reason: '공개 안 됨 — 비노출 배우 포함',
+      reason: null /* U68 — 비노출 배우가 있어도 공개 */,
     });
   });
 });

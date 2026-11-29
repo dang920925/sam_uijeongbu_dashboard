@@ -54,11 +54,6 @@ const SOURCE: Record<
     text: MSG_D14.PHOTO_SRC_SILHOUETTE,
     color: 'semantic.alert.warningFg',
   },
-  hidden: {
-    icon: 'solar:eye-closed-linear',
-    text: MSG_D14.PHOTO_SRC_HIDDEN,
-    color: 'text.secondary',
-  },
   unknown: {
     icon: 'solar:user-rounded-linear',
     text: MSG_D14.PHOTO_SRC_UNKNOWN,

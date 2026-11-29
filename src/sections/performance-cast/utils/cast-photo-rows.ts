@@ -3,7 +3,7 @@
 // - 단체샷: 순서(첫 장 = 대표) · ◀▶ 가능 여부 · 추가 자리(남은 장수).
 // - 팀샷: 팀마다 1장(팀 인원 = 팀 구성 소속 수, 모르면 null).
 // - 배역 사진: 배역 블록 × 기본 캐스트 배우 줄. 홈페이지 대체 표시 = 배역 사진 → 프로필 사진 → 실루엣,
-//   비노출 배우는 '보이지 않음'. 보기 '사진 없음'은 배역 사진이 없는 줄만.
+//   (U68) 배우 비노출이어도 예매가 열리면 출연진으로 보이므로 '보이지 않음' 표시는 없다. 보기 '사진 없음'은 배역 사진이 없는 줄만.
 // - 올리는 중·실패 상태는 슬롯 열쇠(castPhotoSlotKey)로 붙인다.
 // - (U51) 사진마다 보이는 비율·위치(display)를 함께 실어 카드 썸네일을 저장된 대로 자르고, '위치 조정됨/가운데' 를 가린다.
 // ----------------------------------------------------------------------
@@ -42,8 +42,7 @@ export interface CroppedView {
 }
 
 /** 홈페이지에 보이는 모양 */
-export type ActorPhotoSource =
-  'role' | 'profile' | 'silhouette' | 'hidden' | 'unknown';
+export type ActorPhotoSource = 'role' | 'profile' | 'silhouette' | 'unknown';
 
 export const castPhotoSlotKey = {
   groupAdd: 'group-add',
@@ -139,12 +138,10 @@ export interface CastPhotoBoardInput {
 }
 
 function sourceOf(
-  isVisible: boolean,
   rolePhotoUrl: string | null,
   profileUrls: Record<string, string | null> | null,
   memberId: string
 ): ActorPhotoSource {
-  if (!isVisible) return 'hidden';
   if (rolePhotoUrl) return 'role';
   if (!profileUrls) return 'unknown';
   return profileUrls[memberId] ? 'profile' : 'silhouette';
@@ -240,12 +237,7 @@ export function toCastPhotoBoard(input: CastPhotoBoardInput): CastPhotoBoard {
                 rolePhoto.display.crop
               )
             : null,
-          source: sourceOf(
-            actor.isVisible,
-            rolePhotoUrl,
-            input.profileUrls,
-            actor.memberId
-          ),
+          source: sourceOf(rolePhotoUrl, input.profileUrls, actor.memberId),
           upload: upload(slotKey),
         };
       });

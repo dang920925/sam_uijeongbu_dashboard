@@ -2,7 +2,7 @@
 // 목 배역·캐스팅·참여자(R3 — develop §11.7 · §17.3 · §17.5). 서버와 같은 규칙만 흉내 낸다:
 // - "출연" 묶음(name null)은 공연당 1개(409 ROL_004), roleId 없는 배우 추가는 묶음을 만들거나 재사용.
 // - 같은 배역에 같은 배우 409 ROL_005, 다른 공연의 회차·배역 400 ROL_003, 순서 목록 불일치 ROL_002·CRD_003.
-// - 참여자 연결은 하나만(CRD_002), 연결하면 이름 스냅숏. 공개 판단(publicNow)은 서버 규칙(§17.2) 그대로.
+// - 참여자 연결은 하나만(CRD_002), 연결하면 이름 스냅숏. 공개 판단(publicNow)은 서버 규칙(§17.2 → U68 back-end §31) 그대로.
 // - 배우 프로필 id 는 `ap-{단원 id}`(members 목과 같음), 배우 추가 때 프로필이 없으면 만든다(J-91).
 // ----------------------------------------------------------------------
 import { emptyProfile, findMember } from '@/src/_mock/backend/handlers/members';
@@ -43,9 +43,21 @@ function findPerformance(id: string) {
   );
 }
 
+/**
+ * (U68 · back-end §31.1) 공개 게이트 = 작품 노출 ∧ 한 회차라도 예매가 열림(bookingEnabled ∧ 오픈 시각 ≤ 지금).
+ * cast_public 스위치는 더 보지 않는다.
+ */
 function isCastPublic(performanceId: string): boolean {
   const p = findPerformance(performanceId);
-  return Boolean(p && p.isVisible && p.castPublic === true);
+  if (!p || !p.isVisible) return false;
+  const now = Date.now();
+  return getStore().shows.some(
+    (s) =>
+      s.performanceId === performanceId &&
+      s.bookingEnabled &&
+      s.bookingOpenAt !== null &&
+      Date.parse(s.bookingOpenAt) <= now
+  );
 }
 
 function isPublicActor(memberId: string): boolean {
@@ -75,9 +87,9 @@ function rowsOf(roleId: string, showId: string | null): MockRoleCast[] {
     .sort((a, b) => a.sortOrder - b.sortOrder);
 }
 
+/** (U68) 이름 있는 배역은 늘, "출연" 묶음은 삭제 안 된 단원이 1명 이상이면 — 배우 노출 여부와 무관 */
 function passes(name: string | null, rows: MockRoleCast[]): boolean {
-  const flags = rows.map((r) => isPublicActor(r.memberId));
-  return name === null ? flags.some(Boolean) : flags.every(Boolean);
+  return name !== null || rows.some((r) => findMember(r.memberId));
 }
 
 function toRole(role: MockRole): AdminRoleResponse {
@@ -124,7 +136,8 @@ function toCredit(c: MockCredit): AdminCreditResponse {
     ? staff.isVisible && staff.deletedAt === null
     : false;
   const memberPublic = member ? isPublicActor(member.id) : false;
-  const linkPublic = staff ? staffPublic : member ? memberPublic : true;
+  // (U68) 단원 연결 크레딧은 단원이 삭제되지 않았으면 공개(연출진 규칙은 그대로)
+  const linkPublic = staff ? staffPublic : c.memberId ? member !== null : true;
   return {
     id: c.id,
     title: c.title,

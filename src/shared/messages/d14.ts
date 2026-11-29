@@ -4,12 +4,19 @@
 // ----------------------------------------------------------------------
 export const MSG_D14 = {
   TAB: '배역·캐스팅',
-  /** 공개 스위치(design §12) */
+  /**
+   * 홈페이지 공개(design §12) — (U68 · 사용자 결정 2026-11-30 "예매페이지에선 다 보여줘야합니다. 무조건")
+   * 공개 스위치(castPublic)는 공개에 영향이 없어 없앴다. 읽기 전용 안내(지휘자 전달 문구).
+   */
   PUBLIC_TITLE: '홈페이지 공개',
-  PUBLIC_SWITCH: '캐스트·참여자 홈페이지 공개',
-  PUBLIC_HELP:
-    '꺼져 있으면 배역·캐스트·참여자·캐스트 사진이 홈페이지 어디에도 보이지 않습니다. 배우·연출진의 개인정보 동의를 받은 뒤 켜주세요.',
-  PUBLIC_LINKS_HELP: '배우·연출진 노출은 각 관리 화면에서 바꿉니다.',
+  PUBLIC_AUTO:
+    '출연진은 예매가 열리면 예매 페이지에 자동으로 공개돼요 (배우 비공개여도 표시).',
+  PUBLIC_NOW_LABEL: '공개 중',
+  PUBLIC_NOT_YET_LABEL: '아직 공개 전',
+  PUBLIC_WAIT_BOOKING: '아직 예매가 열린 회차가 없어요.',
+  PUBLIC_WAIT_VISIBLE: '작품이 비노출이라 홈페이지에 보이지 않아요.',
+  PUBLIC_PROFILE_HELP:
+    '배우 비공개 설정은 배우 상세 페이지 링크에만 영향을 줘요. 연출진·참여자 노출은 각 관리 화면에서 바꿉니다.',
   LINK_MEMBERS: '단원 관리',
   LINK_STAFF: '연출진 관리',
   /** 배역 목록 */
@@ -37,13 +44,12 @@ export const MSG_D14 = {
   ROLE_DELETE_DESC: '기본 캐스트와 회차별 캐스팅도 함께 지워집니다.',
   HIDDEN_ACTOR: '비노출',
   /** 공개 안 됨 이유(publicNow=false — design §12) */
-  REASON_SWITCH_OFF: '공개 안 됨 — 공개 스위치 꺼짐',
+  /** (U68) 한 회차라도 예매가 열려야 공개 */
+  REASON_BOOKING_NOT_OPEN: '공개 안 됨 — 예매 전',
   REASON_PERFORMANCE_HIDDEN: '공개 안 됨 — 작품 비노출',
-  REASON_HIDDEN_ACTOR: '공개 안 됨 — 비노출 배우 포함',
-  REASON_NO_VISIBLE_ACTOR: '공개 안 됨 — 노출 배우 없음',
+  REASON_NO_PERFORMER: '공개 안 됨 — 출연자 없음',
   REASON_CREDIT_HIDDEN: '공개 안 됨 — 참여자 비노출',
   REASON_STAFF_HIDDEN: '공개 안 됨 — 연출진 비노출',
-  REASON_MEMBER_HIDDEN: '공개 안 됨 — 배우 비노출',
   PUBLIC_NOW: '공개 중',
   /** 회차별 캐스팅 */
   GRID_TITLE: '회차별 캐스팅',
@@ -112,9 +118,9 @@ export const MSG_D14 = {
   PHOTO_METER_ARIA: '배역 사진 올린 수',
   PHOTO_VIEW_HOMEPAGE: '홈페이지에서 보기',
   PHOTO_INFO_PUBLIC:
-    '홈페이지 순서: 단체샷 → 팀 탭·팀샷 → 배역 카드. 배역 사진이 없으면 배우 프로필 사진, 그것도 없으면 빈 실루엣으로 보여요. 비노출 배우의 사진은 보이지 않아요.',
+    '홈페이지 순서: 단체샷 → 팀 탭·팀샷 → 배역 카드. 배역 사진이 없으면 배우 프로필 사진, 그것도 없으면 빈 실루엣으로 보여요.',
   PHOTO_INFO_PRIVATE:
-    "지금은 홈페이지에 보이지 않아요. 단체샷·팀샷에도 얼굴이 나오므로 '캐스트·참여자 홈페이지 공개'를 켰을 때 함께 공개돼요. 미리 올려 두어도 괜찮아요.",
+    '지금은 홈페이지에 보이지 않아요. 예매가 열리면 단체샷·팀샷·배역 사진이 출연진과 함께 자동으로 공개돼요. 미리 올려 두어도 괜찮아요.',
   PHOTO_ERROR: '캐스트 사진을 불러오지 못했습니다.',
   PHOTO_GROUP_TITLE: '단체샷',
   PHOTO_GROUP_HELP: (max: number) =>
@@ -156,7 +162,6 @@ export const MSG_D14 = {
   PHOTO_SRC_ROLE: '배역 사진',
   PHOTO_SRC_PROFILE: '홈페이지: 프로필 사진으로 보여요',
   PHOTO_SRC_SILHOUETTE: '홈페이지: 실루엣으로 보여요(프로필 사진도 없음)',
-  PHOTO_SRC_HIDDEN: '비노출 배우라 홈페이지에 보이지 않아요',
   PHOTO_SRC_UNKNOWN: '홈페이지: 프로필 사진 또는 실루엣으로 보여요',
   PHOTO_UPLOAD: '사진 올리기',
   PHOTO_UPLOAD_SHORT: '올리기',

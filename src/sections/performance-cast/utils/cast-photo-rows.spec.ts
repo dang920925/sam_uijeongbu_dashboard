@@ -83,13 +83,13 @@ describe('toCastPhotoBoard (U48 designer §19.4)', () => {
     expect(board.groupAdd).toMatchObject({ remaining: 2, canAdd: true });
   });
 
-  it('홈페이지 대체 표시를 배역 사진 → 프로필 → 실루엣, 비노출은 숨김으로 정한다', () => {
+  it('홈페이지 대체 표시를 배역 사진 → 프로필 → 실루엣으로 정한다(U68 — 비노출 배우도 보임)', () => {
     const rows = toCastPhotoBoard(input()).blocks.flatMap((b) => b.rows);
     expect(rows.map((r) => [r.memberId, r.source])).toEqual([
       ['m1', 'role'],
       ['m2', 'profile'],
       ['m3', 'silhouette'],
-      ['hidden', 'hidden'],
+      ['hidden', 'silhouette'],
     ]);
   });
 

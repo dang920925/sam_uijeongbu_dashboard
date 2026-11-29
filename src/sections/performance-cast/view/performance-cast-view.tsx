@@ -51,16 +51,12 @@ export function PerformanceCastView({
       </Card>
     ) : (
       <>
-        <CastPublicCard
-          checked={vm.publicSwitch.checked}
-          isSaving={vm.publicSwitch.isSaving}
-          onChange={vm.publicSwitch.onChange}
-        />
+        <CastPublicCard {...vm.castPublic} />
         <CastRolesCard {...vm.roleSection} />
         <CastTeamsCard section={vm.teamSection} />
         <CastPhotosCard
           section={vm.photoSection}
-          isPublic={vm.publicSwitch.checked}
+          isPublic={vm.castPublic.isPublic}
           homepageUrl={vm.homepageCastUrl}
         />
         <CastGridCard

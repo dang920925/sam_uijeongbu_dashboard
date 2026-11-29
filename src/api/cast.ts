@@ -198,13 +198,3 @@ export async function addMemberCredit(
     )
   );
 }
-
-// ── 공개 스위치 ──
-
-/** 캐스트·참여자 홈페이지 공개(develop §17.3 — PATCH /admin/performances/{id} 에 castPublic 만) */
-export async function saveCastPublic(
-  performanceId: string,
-  castPublic: boolean
-): Promise<void> {
-  await apiPatch(endpoints.performances.detail(performanceId), { castPublic });
-}

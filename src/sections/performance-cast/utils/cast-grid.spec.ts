@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { toCastGrid } from '@/src/sections/performance-cast/utils/cast-grid';
 import { formatShowLabel } from '@/src/sections/performance-cast/utils/format-show-label';
 
-const ON = { castPublic: true, performanceVisible: true };
+const ON = { performanceVisible: true, bookingOpen: true };
 const actor = (name: string, isVisible = true) => ({
   actorProfileId: `p-${name}`,
   memberId: `m-${name}`,
@@ -52,7 +52,7 @@ describe('toCastGrid', () => {
     expect(model.rows[0].cells[0]).toMatchObject({
       names: '가, 나',
       isOverride: true,
-      reason: '공개 안 됨 — 비노출 배우 포함',
+      reason: null /* U68 — 비노출 배우가 있어도 공개 */,
     });
     expect(model.rows[1]).toMatchObject({ roleLabel: '출연' });
     expect(model.rows[1].cells[0]).toMatchObject({

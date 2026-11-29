@@ -1,6 +1,6 @@
 // ----------------------------------------------------------------------
 // SCR-D14 배역·캐스팅(R3 U26 · U33) · SCR-D05 배우 쪽 SAM 출연작 · SCR-D09 연출진 연혁 E2E(목 백엔드).
-// 수용 기준: S35(배역 추가·순서·삭제) · CR-3(출연 묶음 1개) · CR-9(공개 안 됨 이유) · CA-1(양쪽 같은 데이터) ·
+// 수용 기준: S35(배역 추가·순서·삭제) · CR-3(출연 묶음 1개) · CR-9(공개 안 됨 이유 — U68: 공개 = 작품 노출 ∧ 예매 열림, 스위치 없음) · CA-1(양쪽 같은 데이터) ·
 // CA-5(참여 직함 → D14 참여자) · CA-8(배역 없이 저장 → 출연 묶음) · T-3(연혁 순서 저장 · 50개 상한).
 // desktop 은 격자(lg), mobile 은 회차 고르기 + 배역 목록 — 보이는 요소만 골라 같은 테스트로 돈다.
 // ----------------------------------------------------------------------
@@ -53,7 +53,7 @@ test.describe('SCR-D14 배역·캐스팅', () => {
     await resetMock(request);
   });
 
-  test('공연 상세 탭에서 들어가고 공개 스위치는 기본 꺼짐이다', async ({
+  test('공연 상세 탭에서 들어가고, 공개 스위치 없이 "예매가 열리면 자동 공개" 안내를 보인다(U68)', async ({
     page,
     request,
   }) => {
@@ -63,16 +63,19 @@ test.describe('SCR-D14 배역·캐스팅', () => {
     await page.getByRole('tab', { name: '배역·캐스팅' }).click();
 
     await expect(page).toHaveURL(`/performances/${performanceId}/cast`);
-    const toggle = page.getByRole('switch', {
-      name: '캐스트·참여자 홈페이지 공개',
-    });
-    await expect(toggle).not.toBeChecked();
+    const card = page.getByTestId('cast-public-card');
+    await expect(card.getByRole('switch')).toHaveCount(0);
+    await expect(card).toContainText(
+      '출연진은 예매가 열리면 예매 페이지에 자동으로 공개돼요 (배우 비공개여도 표시).'
+    );
+    await expect(card).toContainText('아직 공개 전');
+    await expect(card).toContainText('아직 예매가 열린 회차가 없어요.');
     await expect(
       page.getByText('등록된 배역이 없습니다').first()
     ).toBeVisible();
   });
 
-  test('배역을 추가하고 배우를 넣으면 공개 안 됨 이유가 보이고, 스위치를 켜면 공개 중이 된다(CR-9)', async ({
+  test('배역을 추가하고 배우를 넣으면 예매 전 이유가 보이고, 예매가 열리면 공개 중이 된다(CR-9 · U68)', async ({
     page,
     request,
   }) => {
@@ -98,12 +101,25 @@ test.describe('SCR-D14 배역·캐스팅', () => {
     await expect(picker).toBeHidden();
 
     await expect(role).toContainText(`${PREFIX}배우 · A캐스트`);
-    await expect(role.getByText('공개 안 됨 — 공개 스위치 꺼짐')).toBeVisible();
+    await expect(role.getByText('공개 안 됨 — 예매 전')).toBeVisible();
 
-    await page
-      .getByRole('switch', { name: '캐스트·참여자 홈페이지 공개' })
-      .click();
+    // 예매가 열린 회차 하나 → 다시 들어오면 공개 중(스위치 없이)
+    await adminApi(
+      request,
+      'POST',
+      `/admin/performances/${performanceId}/shows`,
+      {
+        showDate: new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Asia/Seoul',
+        }).format(new Date(Date.now() + 10 * 24 * 60 * 60 * 1000)),
+        startTime: '14:00',
+        totalSeats: 10,
+        bookingOpenAt: new Date(Date.now() - 60_000).toISOString(),
+      }
+    );
+    await page.reload();
     await expect(role.getByText('공개 중')).toBeVisible();
+    await expect(page.getByTestId('cast-public-card')).toContainText('공개 중');
   });
 
   test('"출연" 묶음은 하나만 — 출연자 추가는 묶음을 만들고 두 번째 묶음 선택지는 막힌다(CR-3 · CA-8)', async ({
@@ -206,7 +222,7 @@ test.describe('SCR-D14 배역·캐스팅', () => {
     const row = credits.getByRole('listitem', {
       name: `음악감독 ${PREFIX}이름`,
     });
-    await expect(row.getByText('공개 안 됨 — 공개 스위치 꺼짐')).toBeVisible();
+    await expect(row.getByText('공개 안 됨 — 예매 전')).toBeVisible();
     await row.getByRole('switch', { name: '음악감독 노출' }).click();
     await expect(
       row.getByRole('switch', { name: '음악감독 노출' })

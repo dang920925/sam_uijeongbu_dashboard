@@ -3,7 +3,7 @@
 // ----------------------------------------------------------------------
 // 배역·캐스팅·참여자 쿼리 키와 훅(R3). 변경은 모두 ROOT_KEYS.cast 를 무효화한다 — 배역·격자·참여자·배우 쪽
 // SAM 출연작이 같은 행을 보므로 한 번에 다시 받는다(배우 단원 프로필이 새로 생기면 단원 목록도).
-// 공개 스위치는 공연 상세(castPublic)와 publicNow 가 함께 바뀐다.
+// (U68) 공개 스위치(castPublic)는 공개에 영향이 없어 화면에서 없앴다 — publicNow 는 서버가 예매 열림으로 판단.
 // ----------------------------------------------------------------------
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
@@ -26,7 +26,6 @@ import {
   reorderRoles,
   replaceDefaultCast,
   replaceShowCast,
-  saveCastPublic,
 } from '@/src/api/cast';
 import { teamRosterKeys } from '@/src/api/practice-queries';
 import { ROOT_KEYS } from '@/src/api/root-keys';
@@ -242,19 +241,5 @@ export function useAddMemberCredit() {
       body: MemberCreditCreateRequest;
     }) => addMemberCredit(memberId, body),
     onSuccess: invalidate,
-  });
-}
-
-export function useSaveCastPublic(performanceId: string) {
-  const queryClient = useQueryClient();
-  const invalidate = useInvalidateCast();
-  return useMutation({
-    mutationFn: (castPublic: boolean) =>
-      saveCastPublic(performanceId, castPublic),
-    onSettled: () =>
-      Promise.all([
-        invalidate(),
-        queryClient.invalidateQueries({ queryKey: ROOT_KEYS.performance }),
-      ]),
   });
 }

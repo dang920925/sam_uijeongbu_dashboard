@@ -2,14 +2,15 @@
 
 // ----------------------------------------------------------------------
 // SCR-D14 배역·캐스팅 ViewModel(R3 U26 · U33 — design §6 SCR-D14 · §12, develop §11.7 · §17). JSX 없음.
-// - 공연(제목·404·공개 스위치) → 'not-found' | 'error' 는 D04 상태 카드, 그 밖은 머리+탭 + 본문(bodyStatus).
-// - 공개 스위치: PATCH castPublic(진행 중에는 바뀔 값을 미리 보인다). 실패는 스낵바.
+// - 공연(제목·404) → 'not-found' | 'error' 는 D04 상태 카드, 그 밖은 머리+탭 + 본문(bodyStatus).
+// - (U68) 공개 스위치 없음 — 공개 = 작품 노출 ∧ 한 회차라도 예매 열림(회차 목록으로 계산, 기준 시각 = 받은 시각).
+//   castPublic 은 보내지 않는다(필드·API 호환만 남김).
 // - 배역: ▲▼ 순서(PUT order) · 모집 중 스위치 · 배우 빼기(DELETE /members/{id}/cast-roles/{roleId} — 회차 지정이
 //   남으면 안내 스낵바) · 수정·삭제. 배우 추가·출연자 추가·회차 칸은 배우 고르기(useActorPicker).
 // - 참여자: useCreditSection. 공개 안 됨 이유는 utils/cast-reasons.
 // - (U45) 팀 구성: useTeamRosterSection(배우 × 팀 체크 — 자기 조회 상태를 카드 안에서 보인다).
 // - (U48) 캐스트 사진: useCastPhotoSection(단체샷·팀샷·배역 사진) + 홈페이지 미리보기(useHomepagePreview).
-//   '홈페이지에서 보기' = {CLIENT_PUBLIC_URL}/works/{id}#cast(공개 켜짐일 때만 보인다).
+//   '홈페이지에서 보기' = {CLIENT_PUBLIC_URL}/works/{id}#cast(공개 중일 때만 보인다).
 // ----------------------------------------------------------------------
 import { useState } from 'react';
 
@@ -20,11 +21,12 @@ import {
   useRemoveMemberCast,
   useReorderRoles,
   useRoles,
-  useSaveCastPublic,
   useShowCastGrid,
   useClearShowCast,
 } from '@/src/api/cast-queries';
 import { usePerformance } from '@/src/api/performance-queries';
+import { usePerformanceShows } from '@/src/api/show-queries';
+import { isAnyShowBookingOpen } from '@/src/sections/performance-cast/utils/cast-auto-public';
 import { useAppSnackbar } from '@/src/hooks/use-app-snackbar';
 import { useErrorSnackbar } from '@/src/hooks/use-error-snackbar';
 import { toCastGrid } from '@/src/sections/performance-cast/utils/cast-grid';
@@ -56,7 +58,7 @@ export function usePerformanceCastViewModel(
   const rolesQuery = useRoles(performanceId);
   const gridQuery = useShowCastGrid(performanceId);
   const creditsQuery = useCredits(performanceId);
-  const savePublic = useSaveCastPublic(performanceId);
+  const showsQuery = usePerformanceShows(performanceId);
   const patchRole = usePatchRole();
   const deleteRole = useDeleteRole();
   const reorderRoles = useReorderRoles(performanceId);
@@ -67,13 +69,14 @@ export function usePerformanceCastViewModel(
 
   const roles = rolesQuery.data ?? [];
   const performance = performanceQuery.data;
-  const castPublic =
-    (savePublic.isPending ? savePublic.variables : performance?.castPublic) ??
-    false;
   const ctx = {
-    castPublic: performance?.castPublic ?? false,
     performanceVisible: performance?.isVisible ?? false,
+    bookingOpen: isAnyShowBookingOpen(
+      showsQuery.data ?? [],
+      showsQuery.dataUpdatedAt
+    ),
   };
+  const isCastPublicNow = ctx.performanceVisible && ctx.bookingOpen;
   const roleDialog = useRoleDialog(performanceId, roles);
   const creditSection = useCreditSection(
     performanceId,
@@ -127,10 +130,13 @@ export function usePerformanceCastViewModel(
     onBodyRetry: () => {
       for (const q of bodyQueries) if (q.isError) void q.refetch();
     },
-    publicSwitch: {
-      checked: castPublic,
-      isSaving: savePublic.isPending,
-      onChange: (next: boolean) => savePublic.mutate(next, { onError: onFail }),
+    castPublic: {
+      isPublic: isCastPublicNow,
+      waitReason: isCastPublicNow
+        ? null
+        : !ctx.performanceVisible
+          ? MSG_D14.PUBLIC_WAIT_VISIBLE
+          : MSG_D14.PUBLIC_WAIT_BOOKING,
     },
     roleSection: {
       rows: roleRows,
