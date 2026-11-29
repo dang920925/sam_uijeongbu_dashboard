@@ -5,7 +5,7 @@
 // 입금 은행 | 계좌번호 / 예금주 | 1인 최대 매수 / 입금 기한 | 문의처(develop §11.10 — 시안에 없어 빈 칸 자리, 자체 결정) /
 // 취소·환불 규정(2열 전체, "기본 문구 넣기") / 저장(오른쪽).
 // (U67) 입금 기한(2열 전체) = 방식 고르기: ( ) 예매 후 정한 시간 안에 [N 시간] / ( ) 공연 전날 밤 12시까지(+ 당일 온라인 마감 안내).
-//   '전날 밤 12시까지'면 시간 칸을 잠그고 보낼 때 null.
+//   '전날 밤 12시까지'면 시간 칸을 잠그고 보낼 때 null. 저장하면 입금 대기 예매의 기한을 서버가 다시 계산한다는 안내.
 // props 만으로 렌더 — 값·검증·저장은 use-booking-policy-form.
 // ----------------------------------------------------------------------
 import Button from '@mui/material/Button';
@@ -213,6 +213,15 @@ export function BookingPolicyCard({ policyForm }: BookingPolicyCardProps) {
                   {MSG_D11.DEADLINE_DAY_BEFORE_HELP}
                 </Typo.Caption.Regular>
               </RadioGroup>
+              <div className='flex items-start gap-2 pt-1'>
+                <Iconify
+                  icon='solar:info-circle-linear'
+                  sx={{ color: 'text.secondary', flexShrink: 0 }}
+                />
+                <Typo.Caption.Regular color='text.secondary'>
+                  {MSG_D11.DEADLINE_RECALC_NOTE}
+                </Typo.Caption.Regular>
+              </div>
             </FormField>
           </div>
           <FormField

@@ -4,6 +4,7 @@
 import {
   byShowTime,
   deadlineModeOf,
+  depositDueAtOf,
   policyOf,
   findPerformanceAlive,
   findShow,
@@ -207,7 +208,16 @@ export const showRoutes: MockRoute[] = [
         return apiError(ctx, 404, 'PERF_001', PERF_NOT_FOUND);
       const policy = readPolicy(ctx, ctx.body, ctx.params.id);
       if (policy instanceof Response) return policy;
-      getStore().bookingPolicies.set(ctx.params.id, policy);
+      const store = getStore();
+      store.bookingPolicies.set(ctx.params.id, policy);
+      // (U67 서버 계약) 방식·시간을 바꾸면 입금 대기 예매의 입금 기한을 바로 다시 계산한다
+      for (const r of store.reservations) {
+        if (r.performanceId !== ctx.params.id) continue;
+        if (r.status !== 'PENDING' || r.depositDueAt === null) continue;
+        const show = findShow(r.showId);
+        if (show)
+          r.depositDueAt = depositDueAtOf(show, Date.parse(r.createdAt));
+      }
       return json(toPolicyResponse(ctx.params.id));
     },
   },

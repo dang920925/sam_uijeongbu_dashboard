@@ -86,6 +86,11 @@ test.describe('U67 입금 기한 방식', () => {
     await expect(hours).toHaveValue('24');
     await expect(notice).toHaveAttribute('data-tone', 'info');
 
+    await expect(
+      page.getByText(
+        '입금 기한 방식이나 시간을 바꿔 저장하면 입금 대기 중인 예매의 입금 기한도 바로 다시 계산돼요.'
+      )
+    ).toBeVisible();
     // Act — 전날 밤 12시까지
     await group.getByRole('radio', { name: '공연 전날 밤 12시까지' }).check();
     // Assert

@@ -43,6 +43,9 @@ export const MSG_D11 = {
   DEADLINE_MODE_DAY_BEFORE: '공연 전날 밤 12시까지',
   DEADLINE_DAY_BEFORE_HELP:
     '공연 당일에는 온라인 예매가 마감돼요. 관리자 수동 등록·현장 등록은 가능해요.',
+  /** (U67 서버 계약 확정) 방식·시간을 바꾸면 입금 대기 예매의 기한을 바로 다시 계산 */
+  DEADLINE_RECALC_NOTE:
+    '입금 기한 방식이나 시간을 바꿔 저장하면 입금 대기 중인 예매의 입금 기한도 바로 다시 계산돼요.',
   /** 준비 상태 알림(info) 덧붙임 — 지금 입금 기한 방식 */
   NOTICE_DEADLINE_DAY_BEFORE:
     '입금 기한: 공연 전날 밤 12시까지 · 공연 당일 온라인 예매는 받지 않습니다.',

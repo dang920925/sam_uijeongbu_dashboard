@@ -221,4 +221,27 @@ describe('목 예매 계약', () => {
     expect(bad.status).toBe(400);
     expect(hours.body.missingFields).toEqual(['depositDeadlineHours']);
   });
+
+  it('(U67) 입금 기한 방식을 바꾸면 입금 대기 예매의 입금 기한을 바로 다시 계산한다', async () => {
+    // Arrange — 회차 2099-12-12 14:00, 입금 대기 예매 1건
+    const { performanceId, showId, tierId } = await setup();
+    await call('POST', '/v1/__mock/booking/reservation', {
+      showId,
+      items: [{ tierId, quantity: 1 }],
+      bookerName: 'fixture-예매자',
+      bookerPhone: '010-0000-0000',
+    });
+    // Act
+    await call(
+      'PUT',
+      `/v1/admin/performances/${performanceId}/booking-policy`,
+      {
+        depositDeadlineHours: null,
+        depositDeadlineMode: 'DAY_BEFORE',
+      }
+    );
+    // Assert — 공연일 00:00 KST
+    const pending = getStore().reservations.find((r) => r.showId === showId);
+    expect(pending?.depositDueAt).toBe('2099-12-11T15:00:00.000Z');
+  });
 });
