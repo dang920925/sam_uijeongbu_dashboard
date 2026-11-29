@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
+import type { BookingPolicyFormInput } from '@/src/api/booking-policy-mapper';
 import {
   hasBookingPolicyFormError,
   validateBookingPolicyForm,
 } from '@/src/sections/performance-shows/utils/booking-policy-form';
 
-const EMPTY = {
+const EMPTY: BookingPolicyFormInput = {
   inquiryContact: '',
   depositBank: '',
   depositAccountNumber: '',
@@ -13,6 +14,7 @@ const EMPTY = {
   maxTicketsPerBooking: '',
   depositDeadlineHours: '',
   refundPolicyText: '',
+  depositDeadlineMode: 'HOURS',
 };
 const INVALID = '입력값을 확인해주세요.';
 
@@ -66,5 +68,14 @@ describe('booking-policy-form', () => {
     expect(check('카톡 문의 http://open.kakao.com/o/x')).toBe(INVALID);
     expect(check('https://a.example/?next=data:text')).toBe(INVALID);
     expect(check('문의: 010-0000-0000')).toBeNull();
+  });
+
+  it("(U67) 입금 기한 방식이 '공연 전날 밤 12시까지'면 시간 칸을 검사하지 않는다", () => {
+    const errors = validateBookingPolicyForm({
+      ...EMPTY,
+      depositDeadlineMode: 'DAY_BEFORE',
+      depositDeadlineHours: '999',
+    });
+    expect(errors.depositDeadlineHours).toBeNull();
   });
 });

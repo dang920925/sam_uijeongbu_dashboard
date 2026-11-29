@@ -32,6 +32,8 @@ export const LAYOUT = {
   accountMax: 480,
   quickSearchInput: 256,
   quickSearchPopup: 384,
+  /** (U67) 예매 설정 '입금 기한' 시간 칸 폭(3자리 + 단위) */
+  hoursInput: 160,
 } as const;
 
 // U30 안 A(design/u30/tokens-A.css --r-* · --sh-*): 컨트롤 10 · 카드 14 · 칩 pill. 깊은 그림자 + 주 버튼 골드 글로우.

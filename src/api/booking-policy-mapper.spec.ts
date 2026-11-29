@@ -17,6 +17,7 @@ describe('booking-policy-mapper', () => {
       maxTicketsPerBooking: '4',
       depositDeadlineHours: '',
       refundPolicyText: ' 첫 줄\n둘째 줄 ',
+      depositDeadlineMode: 'HOURS',
     });
     // Assert
     expect(request).toEqual({
@@ -27,6 +28,7 @@ describe('booking-policy-mapper', () => {
       maxTicketsPerBooking: 4,
       depositDeadlineHours: null,
       refundPolicyText: '첫 줄\n둘째 줄',
+      depositDeadlineMode: 'HOURS',
     });
   });
 
@@ -50,8 +52,8 @@ describe('booking-policy-mapper', () => {
     // Act
     const policy = fromBookingPolicyResponse(response);
     const form = toBookingPolicyFormInput(policy);
-    // Assert
-    expect(policy).toEqual(response);
+    // Assert — (U67) 옛 응답엔 depositDeadlineMode 가 없다 → HOURS
+    expect(policy).toEqual({ ...response, depositDeadlineMode: 'HOURS' });
     expect(form).toEqual({
       inquiryContact: '',
       depositBank: '',
@@ -60,6 +62,30 @@ describe('booking-policy-mapper', () => {
       maxTicketsPerBooking: '2',
       depositDeadlineHours: '24',
       refundPolicyText: '',
+      depositDeadlineMode: 'HOURS',
     });
+  });
+
+  it("(U67) '공연 전날 밤 12시까지'면 입금 기한 시간은 칸 값과 상관없이 null 로 보내고 방식을 함께 보낸다", () => {
+    // Arrange
+    const policy = fromBookingPolicyResponse({
+      performanceId: 'p1',
+      inquiryContact: null,
+      depositBank: 'fixture-은행',
+      depositAccountNumber: null,
+      depositAccountHolder: null,
+      maxTicketsPerBooking: null,
+      depositDeadlineHours: 24,
+      refundPolicyText: null,
+      depositDeadlineMode: 'DAY_BEFORE',
+      missingFields: [],
+    });
+    const form = toBookingPolicyFormInput(policy);
+    // Act
+    const request = toBookingPolicyUpsertRequest(form);
+    // Assert
+    expect(form.depositDeadlineMode).toBe('DAY_BEFORE');
+    expect(request.depositDeadlineHours).toBeNull();
+    expect(request.depositDeadlineMode).toBe('DAY_BEFORE');
   });
 });

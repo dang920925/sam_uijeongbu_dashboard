@@ -16,6 +16,13 @@ export type CancelReason = 'BOOKER_REQUEST' | 'ADMIN' | 'DEADLINE_PASSED';
 
 // ─── 예매 설정(FN-29) ───────────────────────────────────────────────
 
+/**
+ * (U67 · 사용자 결정 2026-11-30) 입금 기한 방식 — HOURS = 예매 후 depositDeadlineHours 시간(공연 시작을 넘지 않음),
+ * DAY_BEFORE = 공연 전날 밤 12시(공연일 00:00 KST)까지 + 공연 당일 온라인 예매 마감(관리자 수동·현장 등록은 가능).
+ * DAY_BEFORE 면 depositDeadlineHours 는 null 이어도 되고 missingFields 에 넣지 않는다.
+ */
+export type DepositDeadlineMode = 'HOURS' | 'DAY_BEFORE';
+
 export interface BookingPolicyUpsertRequest {
   /** 문의처(develop §11.10 추가 — 선택, ≤200, http 로 시작하면 https:// 만). missingFields 에 넣지 않는다 */
   inquiryContact: string | null;
@@ -25,6 +32,8 @@ export interface BookingPolicyUpsertRequest {
   maxTicketsPerBooking: number | null;
   depositDeadlineHours: number | null;
   refundPolicyText: string | null;
+  /** (U67) PUT 에서 생략하면 서버가 지금 값을 유지한다. 옛 응답엔 키가 없다 → HOURS 로 본다 */
+  depositDeadlineMode?: DepositDeadlineMode;
 }
 
 export interface BookingPolicyResponse extends BookingPolicyUpsertRequest {

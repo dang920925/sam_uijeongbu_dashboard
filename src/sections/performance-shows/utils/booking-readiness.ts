@@ -4,10 +4,13 @@
 //   회차 응답에 섞여 옴)는 한 번만, 회차 필드는 회차마다 세어 "예매 오픈 시각(회차 4개)"(designer 시안 not-ready 순서).
 // - 회차가 없으면 알림을 숨긴다(designer §13.7.3 1.4 empty — 회차 0 이면 info 문구가 거짓, §13.5 6 사용자 확인 대상).
 // - 모르는 필드 이름은 이름 그대로 보인다(감추지 않음).
+// - (U67) 입금 기한 방식이 '공연 전날 밤 12시까지'면 알림에 그 방식을 한 줄 적는다(DAY_BEFORE 면 서버가
+//   depositDeadlineHours 를 missingFields 에 넣지 않는다).
 // - (U66) 공연 단위 빈 칸(예매 설정·가격)이 있으면 알림에 "어디서 채우는지" 한 줄과 카드로 가는 링크를 붙이고,
 //   회차 행 빈 칸에도 '예매 설정'·'가격'을 묶음 이름으로 적는다(회차만 고쳐서는 '준비 중'이 안 풀리는 이유가 보이게).
 // ----------------------------------------------------------------------
 import { MSG_D11 } from '@/src/shared/messages/d11';
+import type { DepositDeadlineMode } from '@/src/types/booking';
 
 /** develop §11.3 state ① 의 공연 설정 필드(계약 순서) */
 export const POLICY_FIELDS = [
@@ -81,9 +84,13 @@ export function toRowMissingText(missingFields: string[]): string | null {
 
 export function buildReadinessNotice(
   policyMissingFields: string[],
-  showsMissingFields: string[][]
+  showsMissingFields: string[][],
+  /** (U67) 입금 기한 방식 — '공연 전날 밤 12시까지'면 알림에 한 줄 덧붙인다 */
+  deadlineMode: DepositDeadlineMode = 'HOURS'
 ): ReadinessNotice | null {
   if (showsMissingFields.length === 0) return null;
+  const modeHints =
+    deadlineMode === 'DAY_BEFORE' ? [MSG_D11.NOTICE_DEADLINE_DAY_BEFORE] : [];
   // 예매 설정 응답 + 회차 응답에 섞여 온 공연 설정 필드(둘 중 하나라도 비었다고 하면 보인다)
   const policyItems = POLICY_FIELDS.filter(
     (field) =>
@@ -118,6 +125,7 @@ export function buildReadinessNotice(
       hints: [
         ...(needPolicy ? [MSG_D11.NOTICE_WHERE_POLICY] : []),
         ...(needPrice ? [MSG_D11.NOTICE_WHERE_PRICE] : []),
+        ...modeHints,
       ],
       links: [
         ...(needPolicy
@@ -139,5 +147,10 @@ export function buildReadinessNotice(
       ],
     };
   }
-  return { tone: 'info', message: MSG_D11.NOTICE_READY, hints: [], links: [] };
+  return {
+    tone: 'info',
+    message: MSG_D11.NOTICE_READY,
+    hints: modeHints,
+    links: [],
+  };
 }

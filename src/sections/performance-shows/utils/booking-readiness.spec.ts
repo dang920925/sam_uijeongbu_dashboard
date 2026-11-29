@@ -97,3 +97,18 @@ describe('U66 공연 설정 빈 칸 안내', () => {
     ]);
   });
 });
+
+describe('U67 입금 기한 방식', () => {
+  it("'공연 전날 밤 12시까지'면 모두 채워진 info 알림에도 그 방식을 적는다", () => {
+    expect(buildReadinessNotice([], [[]], 'DAY_BEFORE')).toEqual({
+      tone: 'info',
+      message:
+        '예매 조건이 모두 채워졌습니다. 오픈 시각이 되면 예매가 열립니다.',
+      hints: [
+        '입금 기한: 공연 전날 밤 12시까지 · 공연 당일 온라인 예매는 받지 않습니다.',
+      ],
+      links: [],
+    });
+    expect(buildReadinessNotice([], [[]], 'HOURS')?.hints).toEqual([]);
+  });
+});

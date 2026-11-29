@@ -1,15 +1,18 @@
 // ----------------------------------------------------------------------
 // 예매 설정 매퍼(FN-29) — develop §11.4 BookingPolicy·BookingPolicyUpsert ↔ 화면 모델·카드 폼 값. 순수 함수(+ spec).
 // 폼의 빈 문자열은 계약의 null 로(develop §3.1), 숫자 칸(1인 최대·입금 기한)은 정수로.
+// (U67) 입금 기한 방식 — 응답에 없으면 HOURS. DAY_BEFORE 로 저장하면 입금 기한 시간은 null 로 보낸다.
 // ----------------------------------------------------------------------
 import { toIntOrNull } from '@/src/api/show-mapper';
 import type {
   BookingPolicyResponse,
   BookingPolicyUpsertRequest,
+  DepositDeadlineMode,
 } from '@/src/types/booking';
 
 export interface BookingPolicy extends BookingPolicyUpsertRequest {
   performanceId: string;
+  depositDeadlineMode: DepositDeadlineMode;
   /** 비어 있는 필드 이름(계약 필드명 그대로) */
   missingFields: string[];
 }
@@ -24,6 +27,8 @@ export interface BookingPolicyFormInput {
   maxTicketsPerBooking: string;
   depositDeadlineHours: string;
   refundPolicyText: string;
+  /** (U67) 입금 기한 방식 */
+  depositDeadlineMode: DepositDeadlineMode;
 }
 
 const blankToNull = (value: string): string | null => {
@@ -43,6 +48,8 @@ export function fromBookingPolicyResponse(
     maxTicketsPerBooking: res.maxTicketsPerBooking ?? null,
     depositDeadlineHours: res.depositDeadlineHours ?? null,
     refundPolicyText: res.refundPolicyText ?? null,
+    depositDeadlineMode:
+      res.depositDeadlineMode === 'DAY_BEFORE' ? 'DAY_BEFORE' : 'HOURS',
     missingFields: res.missingFields ?? [],
   };
 }
@@ -56,9 +63,13 @@ export function toBookingPolicyUpsertRequest(
     depositAccountNumber: blankToNull(input.depositAccountNumber),
     depositAccountHolder: blankToNull(input.depositAccountHolder),
     maxTicketsPerBooking: toIntOrNull(input.maxTicketsPerBooking),
-    depositDeadlineHours: toIntOrNull(input.depositDeadlineHours),
+    depositDeadlineHours:
+      input.depositDeadlineMode === 'DAY_BEFORE'
+        ? null
+        : toIntOrNull(input.depositDeadlineHours),
     // 환불 규정은 줄바꿈을 살리고 앞뒤 공백만 지운다
     refundPolicyText: blankToNull(input.refundPolicyText),
+    depositDeadlineMode: input.depositDeadlineMode,
   };
 }
 
@@ -74,5 +85,6 @@ export function toBookingPolicyFormInput(
     maxTicketsPerBooking: num(policy.maxTicketsPerBooking),
     depositDeadlineHours: num(policy.depositDeadlineHours),
     refundPolicyText: policy.refundPolicyText ?? '',
+    depositDeadlineMode: policy.depositDeadlineMode,
   };
 }

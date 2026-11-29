@@ -1,8 +1,10 @@
 // ----------------------------------------------------------------------
-// 목 회차·예매 설정(FN-28·29) — develop §11.4. SHW_002 같은 날짜·시각 · SHW_003 좌석 < 예매 · SHW_004 예매 있는 회차 삭제.
+// 목 회차·예매 설정(FN-28·29) — develop §11.4. (U67) 예매 설정 depositDeadlineMode(HOURS·DAY_BEFORE, PUT 생략 = 유지). SHW_002 같은 날짜·시각 · SHW_003 좌석 < 예매 · SHW_004 예매 있는 회차 삭제.
 // ----------------------------------------------------------------------
 import {
   byShowTime,
+  deadlineModeOf,
+  policyOf,
   findPerformanceAlive,
   findShow,
   showCounts,
@@ -145,7 +147,8 @@ function duplicateError(ctx: MockContext) {
 
 function readPolicy(
   ctx: MockContext,
-  body: Record<string, unknown>
+  body: Record<string, unknown>,
+  performanceId: string
 ): BookingPolicyUpsertRequest | Response {
   const bank = textOrNull(body.depositBank ?? null, 30);
   const number = textOrNull(body.depositAccountNumber ?? null, 30);
@@ -162,6 +165,12 @@ function readPolicy(
       !/^https:\/\//i.test(inquiry))
   )
     return validationError(ctx);
+  // (U67) 입금 기한 방식 — 키가 없으면 지금 값 유지, 있으면 HOURS·DAY_BEFORE 만
+  const mode =
+    'depositDeadlineMode' in body
+      ? body.depositDeadlineMode
+      : deadlineModeOf(policyOf(performanceId));
+  if (mode !== 'HOURS' && mode !== 'DAY_BEFORE') return validationError(ctx);
   if (
     [bank, number, holder, max, hours, refund].includes('invalid') ||
     (typeof number === 'string' && !/^[0-9-]{6,30}$/.test(number))
@@ -175,6 +184,7 @@ function readPolicy(
     depositDeadlineHours: hours as number | null,
     refundPolicyText: refund as string | null,
     inquiryContact: inquiry,
+    depositDeadlineMode: mode,
   };
 }
 
@@ -195,7 +205,7 @@ export const showRoutes: MockRoute[] = [
     handle: (ctx) => {
       if (!findPerformanceAlive(ctx.params.id))
         return apiError(ctx, 404, 'PERF_001', PERF_NOT_FOUND);
-      const policy = readPolicy(ctx, ctx.body);
+      const policy = readPolicy(ctx, ctx.body, ctx.params.id);
       if (policy instanceof Response) return policy;
       getStore().bookingPolicies.set(ctx.params.id, policy);
       return json(toPolicyResponse(ctx.params.id));

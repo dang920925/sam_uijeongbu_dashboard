@@ -4,6 +4,7 @@
 // 문의처는 서버 규칙(back-end §14.4 #3 — INQUIRY_CONTACT_SAFE_PATTERN, DB CHECK 같은 식)과 같게: http: · javascript: · data: ·
 // vbscript: · file: · ftp: 가 어디 있든 막는다(계약 "http 로 시작하면"보다 넓음 — 화면에서 먼저 칸 아래 문구로).
 // 글자 수 상한은 입력칸 maxLength 로 막는다.
+// (U67) 입금 기한 방식이 '공연 전날 밤 12시까지'면 시간 칸은 보내지 않으므로 검사하지 않는다.
 // ----------------------------------------------------------------------
 import type { BookingPolicyFormInput } from '@/src/api/booking-policy-mapper';
 import { validateIntRange } from '@/src/sections/performance-shows/utils/form-number';
@@ -44,7 +45,10 @@ export function validateBookingPolicyForm(
         ? null
         : MSG_D11.INVALID_INPUT,
     maxTicketsPerBooking: validateIntRange(input.maxTicketsPerBooking, 1, 20),
-    depositDeadlineHours: validateIntRange(input.depositDeadlineHours, 1, 168),
+    depositDeadlineHours:
+      input.depositDeadlineMode === 'DAY_BEFORE'
+        ? null
+        : validateIntRange(input.depositDeadlineHours, 1, 168),
   };
 }
 

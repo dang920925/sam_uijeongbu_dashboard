@@ -37,6 +37,15 @@ export const MSG_D11 = {
   DEADLINE_HOURS_HELP:
     '예매 후 이 시간 안에 입금해야 합니다. 공연 시작 시각을 넘지 않습니다.',
   HOUR_UNIT: '시간',
+  /** (U67) 입금 기한 방식 — 사용자 결정 2026-11-30(지휘자 전달 문구) */
+  DEADLINE_LABEL: '입금 기한',
+  DEADLINE_MODE_HOURS: '예매 후 정한 시간 안에',
+  DEADLINE_MODE_DAY_BEFORE: '공연 전날 밤 12시까지',
+  DEADLINE_DAY_BEFORE_HELP:
+    '공연 당일에는 온라인 예매가 마감돼요. 관리자 수동 등록·현장 등록은 가능해요.',
+  /** 준비 상태 알림(info) 덧붙임 — 지금 입금 기한 방식 */
+  NOTICE_DEADLINE_DAY_BEFORE:
+    '입금 기한: 공연 전날 밤 12시까지 · 공연 당일 온라인 예매는 받지 않습니다.',
   /** 문의처(develop §11.10 inquiryContact — 지휘자 전달 문구, 제안) */
   INQUIRY: '문의처',
   INQUIRY_PH: '예: 010-0000-0000 (문자) 또는 오픈채팅 링크',

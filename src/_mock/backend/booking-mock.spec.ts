@@ -181,4 +181,44 @@ describe('목 예매 계약', () => {
     expect(newToken.status).toBe(200);
     vi.unstubAllEnvs();
   });
+
+  it('(U67) 입금 기한 방식: 생략하면 유지, DAY_BEFORE 면 시간 없이도 빈 칸이 아니고 잘못된 값은 400', async () => {
+    // Arrange
+    const { performanceId } = await setup();
+    const path = `/v1/admin/performances/${performanceId}/booking-policy`;
+    const base = {
+      depositBank: 'fixture-은행',
+      depositAccountNumber: '0000-00-0000000',
+      depositAccountHolder: 'fixture-극단',
+      maxTicketsPerBooking: 4,
+      depositDeadlineHours: null,
+      refundPolicyText: 'fixture-환불',
+      inquiryContact: null,
+    };
+    // Act
+    const before = await call<{ depositDeadlineMode: string }>('GET', path);
+    const dayBefore = await call<{ missingFields: string[] }>('PUT', path, {
+      ...base,
+      depositDeadlineMode: 'DAY_BEFORE',
+    });
+    const kept = await call<{
+      depositDeadlineMode: string;
+      missingFields: string[];
+    }>('PUT', path, base);
+    const bad = await call('PUT', path, {
+      ...base,
+      depositDeadlineMode: 'WEEK',
+    });
+    const hours = await call<{ missingFields: string[] }>('PUT', path, {
+      ...base,
+      depositDeadlineMode: 'HOURS',
+    });
+    // Assert
+    expect(before.body.depositDeadlineMode).toBe('HOURS');
+    expect(dayBefore.body.missingFields).toEqual([]);
+    expect(kept.body.depositDeadlineMode).toBe('DAY_BEFORE');
+    expect(kept.body.missingFields).toEqual([]);
+    expect(bad.status).toBe(400);
+    expect(hours.body.missingFields).toEqual(['depositDeadlineHours']);
+  });
 });

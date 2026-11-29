@@ -59,13 +59,28 @@ export function policyOf(performanceId: string): BookingPolicyUpsertRequest {
   return getStore().bookingPolicies.get(performanceId) ?? EMPTY_POLICY;
 }
 
+/** (U67) 입금 기한 방식 — 저장된 적 없으면 HOURS */
+export function deadlineModeOf(policy: BookingPolicyUpsertRequest) {
+  return policy.depositDeadlineMode ?? 'HOURS';
+}
+
+/** (U67) DAY_BEFORE 면 입금 기한 시간은 필수가 아니다 */
 export function policyMissing(policy: BookingPolicyUpsertRequest): string[] {
-  return POLICY_FIELDS_REQUIRED.filter((key) => policy[key] === null);
+  const dayBefore = deadlineModeOf(policy) === 'DAY_BEFORE';
+  return POLICY_FIELDS_REQUIRED.filter(
+    (key) =>
+      policy[key] === null && !(dayBefore && key === 'depositDeadlineHours')
+  );
 }
 
 export function toPolicyResponse(performanceId: string): BookingPolicyResponse {
   const policy = policyOf(performanceId);
-  return { performanceId, ...policy, missingFields: policyMissing(policy) };
+  return {
+    performanceId,
+    ...policy,
+    depositDeadlineMode: deadlineModeOf(policy),
+    missingFields: policyMissing(policy),
+  };
 }
 
 export function showStartMs(show: Pick<MockShow, 'showDate' | 'startTime'>) {
@@ -355,10 +370,18 @@ export function depositorNameOf(name: string, code: string): string {
   return `${name.replace(/\s/g, '').slice(0, 3)}${code}`;
 }
 
-/** 입금 기한 = min(접수 + 기한 시간, 회차 시작) (J-43) — 기한 시간이 비면 회차 시작 */
+/**
+ * 입금 기한 = min(접수 + 기한 시간, 회차 시작) (J-43) — 기한 시간이 비면 회차 시작.
+ * (U67) DAY_BEFORE 면 공연일 00:00 KST(전날 밤 12시).
+ */
 export function depositDueAtOf(show: MockShow, now: number): string {
-  const hours = policyOf(show.performanceId).depositDeadlineHours;
+  const policy = policyOf(show.performanceId);
   const start = showStartMs(show);
+  if (deadlineModeOf(policy) === 'DAY_BEFORE')
+    return new Date(
+      Math.min(new Date(`${show.showDate}T00:00:00+09:00`).getTime(), start)
+    ).toISOString();
+  const hours = policy.depositDeadlineHours;
   const due = hours === null ? start : Math.min(now + hours * 3_600_000, start);
   return new Date(due).toISOString();
 }

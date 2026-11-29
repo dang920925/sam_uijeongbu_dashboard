@@ -149,7 +149,8 @@ export function usePerformanceShowsViewModel(performanceId: string) {
     },
     notice: buildReadinessNotice(
       policyQuery.data?.missingFields ?? [],
-      shows.map((show) => show.missingFields)
+      shows.map((show) => show.missingFields),
+      policyQuery.data?.depositDeadlineMode
     ),
     policyForm,
     priceForm: price.state,
