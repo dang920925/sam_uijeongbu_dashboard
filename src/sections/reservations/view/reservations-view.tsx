@@ -118,6 +118,8 @@ export function ReservationsView({ vm, gate, list }: ReservationsViewProps) {
               options={vm.performances}
               value={vm.performanceId}
               onChange={vm.onPerformanceChange}
+              showClosed={vm.showClosed}
+              onShowClosedChange={vm.onShowClosedChange}
             />
             <ReservationKpiRow kpis={vm.kpis} />
             <Tabs

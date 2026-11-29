@@ -91,6 +91,14 @@ export interface AdminShowWithTitleResponse extends AdminShowItemResponse {
   performanceId: string;
 }
 
+/** (U69) D12 공연 선택용 오늘 이후 회차 요약(AdminShowWithTitleResponse 에서 뽑음) */
+export interface UpcomingShowBrief {
+  performanceId: string;
+  bookingEnabled: boolean;
+  /** datetime(ISO) — null = 오픈 시각 없음 */
+  bookingOpenAt: string | null;
+}
+
 // ─── 가격 등급(develop §11.10 — U24 보강2) ──────────────────────────
 
 export type PriceTierVisibility = 'PUBLIC' | 'LINK_ONLY';

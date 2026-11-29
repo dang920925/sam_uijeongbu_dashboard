@@ -1,13 +1,14 @@
 'use client';
 
 // ----------------------------------------------------------------------
-// SCR-D12 예매 관리 Container — 공연 단계(로딩·오류·공연 없음)와 목록 칸(스켈레톤·오류·결과 0·표) 분기만 한다.
+// SCR-D12 예매 관리 Container — 공연 단계(로딩·오류·공연 없음·(U69) 예매 시작된 작품 없음)와 목록 칸(스켈레톤·오류·결과 0·표) 분기만 한다.
 // ----------------------------------------------------------------------
 import Skeleton from '@mui/material/Skeleton';
 
 import { ErrorRetry } from '@/src/components/error-retry';
 import { TableSkeleton } from '@/src/components/table-skeleton';
 import { NoPerformance } from '@/src/sections/reservations/components/no-performance';
+import { NoStartedPerformance } from '@/src/sections/reservations/components/no-started-performance';
 import { ReservationEmpty } from '@/src/sections/reservations/components/reservation-empty';
 import { ReservationTable } from '@/src/sections/reservations/components/reservation-table';
 import { ReservationsView } from '@/src/sections/reservations/view/reservations-view';
@@ -33,6 +34,10 @@ export function ReservationsContainer({
       />
     );
   else if (vm.hasNoPerformance) gate = <NoPerformance />;
+  else if (vm.hasNoStartedPerformance)
+    gate = (
+      <NoStartedPerformance onShowClosed={() => vm.onShowClosedChange(true)} />
+    );
   else if (vm.isPerformancesLoading || !vm.performanceId)
     gate = (
       <Skeleton

@@ -10,7 +10,7 @@ import {
   cancelOverdueReservations,
   cancelReservation,
   createManualReservation,
-  fetchNearestShowPerformanceId,
+  fetchUpcomingShowBriefs,
   fetchReservationSummary,
   fetchReservations,
   saveReservationItems,
@@ -36,8 +36,7 @@ export const reservationKeys = {
     [...reservationKeys.all, 'list', query] as const,
   summary: (performanceId: string) =>
     [...reservationKeys.all, 'summary', performanceId] as const,
-  nearestPerformance: () =>
-    [...reservationKeys.all, 'nearest-performance'] as const,
+  upcomingShows: () => [...reservationKeys.all, 'upcoming-shows'] as const,
   tierOptions: (performanceId: string) =>
     [...ROOT_KEYS.priceTier, 'reservation-options', performanceId] as const,
 };
@@ -59,11 +58,14 @@ export function useReservationSummary(performanceId: string | null) {
   });
 }
 
-/** D12 기본 공연 — 오늘 이후 첫 회차의 공연(실패해도 첫 공연으로 넘어가게 재시도 없음) */
-export function useNearestShowPerformanceId() {
+/**
+ * D12 공연 선택 — 오늘 이후 회차 요약(기본 공연 · U69 예매 시작된 작품).
+ * 실패해도 전체 공연으로 넘어가게 재시도 없음.
+ */
+export function useUpcomingShowBriefs() {
   return useQuery({
-    queryKey: reservationKeys.nearestPerformance(),
-    queryFn: fetchNearestShowPerformanceId,
+    queryKey: reservationKeys.upcomingShows(),
+    queryFn: fetchUpcomingShowBriefs,
     retry: false,
   });
 }

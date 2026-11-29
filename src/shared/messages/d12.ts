@@ -8,6 +8,11 @@ export const MSG_D12 = {
   TITLE: '예매 관리',
   SUBTITLE: '회차별 예매와 입금을 관리합니다',
   PERF_LABEL: '공연',
+  /** (U69) 사용자 결정 2026-11-30 "예매 시작한 거 아니면 예매관리 드롭다운에 안 뜨게" — 제안 문구 */
+  PERF_SHOW_CLOSED: '예매가 닫힌 작품도 보기',
+  PERF_FILTER_HELP: '예매가 시작된 작품만 보입니다',
+  NO_STARTED:
+    '예매가 시작된 작품이 없습니다. 공연 상세의 회차·예매 탭에서 예매 오픈 시각과 예매 받기를 확인해주세요.',
 
   /** KPI — design §6 SCR-D12(제안) · designer MSG-D12-KPI(-CAP) */
   KPI_PENDING: '입금 대기',

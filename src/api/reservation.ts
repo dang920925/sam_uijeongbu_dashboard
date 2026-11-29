@@ -26,6 +26,7 @@ import type {
   CancelReason,
   ReservationListQuery,
   ReservationSummaryBoardResponse,
+  UpcomingShowBrief,
 } from '@/src/types/booking';
 import type { ItemsResponse, Paginated } from '@/src/types/common';
 import { todayKst } from '@/src/utils/kst-date-format';
@@ -80,14 +81,22 @@ export function fetchReservationSummary(
 }
 
 /**
- * D12 기본 공연(지휘자 결정 2026-11-20) — `GET /admin/shows?from=오늘` 첫 회차의 performanceId.
- * 응답에 performanceId 가 없거나(계약 밖 필드) 회차가 없으면 null(화면은 첫 공연을 고른다).
+ * D12 공연 선택용 오늘(KST) 이후 회차 요약 — `GET /admin/shows?from=오늘`(날짜·시각 asc).
+ * - 첫 회차의 performanceId = 기본 공연(지휘자 결정 2026-11-20)
+ * - (U69) 예매 받기·오픈 시각 = 예매가 시작된 작품 거르기(서버 변경 없음)
+ * performanceId 가 없는 항목(옛 서버)은 뺀다.
  */
-export async function fetchNearestShowPerformanceId(): Promise<string | null> {
+export async function fetchUpcomingShowBriefs(): Promise<UpcomingShowBrief[]> {
   const res = await apiFetch<ItemsResponse<AdminShowWithTitleResponse>>(
     withQuery(endpoints.shows.list, { from: todayKst() })
   );
-  return res.items.find((item) => item.performanceId)?.performanceId ?? null;
+  return res.items
+    .filter((item) => item.performanceId)
+    .map((item) => ({
+      performanceId: item.performanceId,
+      bookingEnabled: item.bookingEnabled,
+      bookingOpenAt: item.bookingOpenAt ?? null,
+    }));
 }
 
 export type ReservationTransition = 'confirm' | 'unconfirm' | 'restore';
