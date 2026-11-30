@@ -175,9 +175,11 @@ test('회차를 고르면 현황과 명단이 그 회차로 바뀌고 주소에 
   isMobile,
 }) => {
   await openAdmission(page);
-  const chips = page.getByRole('group', { name: '회차 선택' });
+  // (U75) 공연 드롭다운 + 그 공연의 회차 탭
+  await expect(page.getByRole('combobox', { name: '공연' })).toHaveText(TITLE);
+  const chips = page.getByRole('group', { name: '회차' });
   await expect(
-    chips.getByRole('button', { name: `${TITLE} · 12/12 14:00` })
+    chips.getByRole('button', { name: '12/12(토) 14:00' })
   ).toHaveAttribute('aria-pressed', 'true');
   await expectSummary(page, { admitted: 1, confirmed: 4, pending: 1 });
   const hong = rowOf(page, isMobile, '홍길동');
@@ -190,7 +192,7 @@ test('회차를 고르면 현황과 명단이 그 회차로 바뀌고 주소에 
   );
   await expect(hong).toContainText('연락처 끝 5678');
 
-  await chips.getByRole('button', { name: `${TITLE} · 12/12 18:00` }).click();
+  await chips.getByRole('button', { name: '12/12(토) 18:00' }).click();
   await expect(page).toHaveURL(new RegExp(`showId=${fixture.showB}`));
   await expectSummary(page, { admitted: 0, confirmed: 2, pending: 0 });
   await expect(rowOf(page, isMobile, '이다른')).toContainText('0/2');
@@ -503,7 +505,8 @@ test('휴대폰 390 에서 현장 조작 요소는 모두 48 이상이다(S24)',
     page.getByRole('searchbox', { name: '예매 검색' }),
     page.getByRole('button', { name: '숫자 키패드 123' }),
     page.getByRole('button', { name: '지금 새로고침' }),
-    page.getByRole('button', { name: `${TITLE} · 12/12 14:00` }),
+    page.getByRole('combobox', { name: '공연' }),
+    page.getByRole('button', { name: '12/12(토) 14:00' }),
     page.getByRole('button', { name: '현장 예매 등록' }),
   ];
   for (const target of targets) {

@@ -8,9 +8,10 @@ export const MSG_D13 = {
   /** design §6 SCR-D13 · designer MSG-D13-SUB(md·lg 만) */
   TITLE: '입장 체크',
   SUBTITLE: '공연 당일 예매자를 찾아 입장 인원을 기록합니다',
-  /** MSG-D13-SHOWS-ARIA */
-  SHOWS_ARIA: '회차 선택',
-  /** 회차 칩 — "[작품 제목] · 12/12 14:00"(designer §13.7.4 1.7) */
+  /** (U75) 회차 고르기 — 공연 드롭다운 라벨 · 회차 탭/드롭다운 라벨(탭 묶음 이름도 이 라벨) */
+  PERF_LABEL: '공연',
+  SHOWS_LABEL: '회차',
+  /** 현황 회차 표기 — "[작품 제목] · 12/12 14:00"(designer §13.7.4 1.7) */
   SHOW_LABEL: (title: string, when: string) =>
     title ? `${title} · ${when}` : when,
   /** MSG-D13-STAT — "입장 {a} / 확정 {c}매 · 미입장 · 입금 대기 {n}건" */

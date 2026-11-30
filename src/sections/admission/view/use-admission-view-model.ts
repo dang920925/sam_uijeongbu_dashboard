@@ -3,6 +3,7 @@
 // ----------------------------------------------------------------------
 // SCR-D13 입장 체크 ViewModel(FN-36). JSX 없음.
 // - 회차: `?showId=` → 기기에 기억한 회차 → 지금과 가장 가까운 회차. 고르면 주소·기억을 함께 바꾼다(검색어 비움).
+//   (U75) 공연 드롭다운 + 그 공연의 회차 탭(6개 이하)·드롭다운. 공연을 바꾸면 그 공연에서 지금과 가장 가까운 회차로 같은 길(goToShow).
 //   "그 회차로 이동"(§6.1a)은 검색어를 유지한다.
 // - 검색: 입력 즉시 화면에서 거르고, 서버 q 는 300ms 디바운스(S23).
 // - 입장 처리: 낙관 표시(queries onMutate) · 그 행 버튼 잠금 · 성공하면 응답으로 맞추고 현황 즉시 반영.
@@ -43,9 +44,13 @@ import {
   toServerQuery,
 } from '@/src/sections/admission/utils/admission-search';
 import {
+  closestShowId,
   formatKstClock,
   formatShowWhen,
+  formatShowWhenWithDay,
+  groupShowsByPerformance,
   pickShowId,
+  SHOW_TABS_MAX,
 } from '@/src/sections/admission/utils/admission-show';
 import { MSG_BOOKING } from '@/src/shared/messages/booking';
 import { MSG_D13 } from '@/src/shared/messages/d13';
@@ -104,6 +109,8 @@ export function useAdmissionViewModel() {
       })
     : null;
   const show = shows.find((s) => s.id === showId) ?? null;
+  const groups = useMemo(() => groupShowsByPerformance(shows), [shows]);
+  const group = groups.find((g) => g.shows.some((s) => s.id === showId));
 
   const boardQuery = useAdmissionBoard(showId, serverQuery);
   const board = boardQuery.data ?? null;
@@ -268,14 +275,25 @@ export function useAdmissionViewModel() {
       : '',
     onRetryShows: () => void showsQuery.refetch(),
     hasShows: shows.length > 0,
-    showChips: shows.map((s) => ({
-      id: s.id,
-      label: MSG_D13.SHOW_LABEL(
-        s.performanceTitle,
-        formatShowWhen(s.showDate, s.startTime)
-      ),
-      isSelected: s.id === showId,
-    })),
+    showPicker: {
+      performances: groups.map((g) => ({ id: g.key, label: g.title })),
+      performanceId: group?.key ?? null,
+      showMode:
+        (group?.shows.length ?? 0) > SHOW_TABS_MAX
+          ? ('select' as const)
+          : ('tabs' as const),
+      shows: (group?.shows ?? []).map((s) => ({
+        id: s.id,
+        label: formatShowWhenWithDay(s.showDate, s.startTime),
+        isSelected: s.id === showId,
+      })),
+      showId,
+    },
+    onSelectPerformance: (key: string) => {
+      const next = groups.find((g) => g.key === key);
+      const id = next ? closestShowId(next.shows, Date.now()) : null;
+      if (id && id !== showId) goToShow(id, false);
+    },
     onSelectShow: (id: string) => goToShow(id, false),
     showLabel: show ? MSG_D13.SHOW_LABEL(show.performanceTitle, when) : '',
     // 현황

@@ -10,8 +10,11 @@ import {
   toServerQuery,
 } from '@/src/sections/admission/utils/admission-search';
 import {
+  closestShowId,
   formatKstClock,
   formatShowWhen,
+  formatShowWhenWithDay,
+  groupShowsByPerformance,
   pickShowId,
 } from '@/src/sections/admission/utils/admission-show';
 
@@ -37,11 +40,19 @@ function item(overrides: Partial<AdmissionItem> = {}): AdmissionItem {
   };
 }
 
-function show(id: string, showDate: string, startTime: string): AdmissionShow {
+function show(
+  id: string,
+  showDate: string,
+  startTime: string,
+  performance: { id: string | null; title: string } = {
+    id: null,
+    title: '작품',
+  }
+): AdmissionShow {
   return {
     id,
-    performanceId: null,
-    performanceTitle: '작품',
+    performanceId: performance.id,
+    performanceTitle: performance.title,
     showDate,
     startTime,
     remainingSeats: null,
@@ -101,6 +112,70 @@ describe('admission-show', () => {
   it('회차·갱신 시각을 KST 로 적는다', () => {
     expect(formatShowWhen('2099-12-02', '09:30')).toBe('12/2 09:30');
     expect(formatKstClock(Date.parse('2099-12-12T05:07:00Z'))).toBe('14:07');
+  });
+
+  it('회차 탭 글자에 요일을 붙인다(U75)', () => {
+    expect(formatShowWhenWithDay('2099-12-12', '14:00:00')).toBe(
+      '12/12(토) 14:00'
+    );
+    expect(formatShowWhenWithDay('2026-11-30', '09:30')).toBe(
+      '11/30(월) 09:30'
+    );
+  });
+});
+
+describe('admission-show 공연별 회차(U75)', () => {
+  const love = { id: 'p-love', title: '첫사랑' };
+  const spring = { id: 'p-spring', title: '봄날' };
+  const shows = [
+    show('love-1', '2099-12-10', '19:00', love),
+    show('spring-1', '2099-12-11', '14:00', spring),
+    show('love-2', '2099-12-12', '14:00', love),
+    show('spring-2', '2099-12-12', '18:00', spring),
+  ];
+
+  it('회차를 공연별로 묶고, 공연·회차 순서는 받은 순서를 지킨다', () => {
+    // Act
+    const groups = groupShowsByPerformance(shows);
+    // Assert
+    expect(
+      groups.map((g) => [g.key, g.title, g.shows.map((s) => s.id)])
+    ).toEqual([
+      ['p-love', '첫사랑', ['love-1', 'love-2']],
+      ['p-spring', '봄날', ['spring-1', 'spring-2']],
+    ]);
+  });
+
+  it('공연 id 가 비어 오면 공연명으로 묶는다', () => {
+    const groups = groupShowsByPerformance([
+      show('x', '2099-12-12', '14:00', { id: null, title: '옛 작품' }),
+      show('y', '2099-12-13', '14:00', { id: null, title: '옛 작품' }),
+    ]);
+    expect(groups).toHaveLength(1);
+    expect(groups[0].key).toBe('옛 작품');
+  });
+
+  it('공연을 바꾸면 그 공연 안에서 지금과 가장 가까운 회차를 고른다', () => {
+    // Arrange
+    const now = Date.parse('2099-12-12T15:00:00+09:00');
+    const [lovers, springs] = groupShowsByPerformance(shows);
+    // Act · Assert — 봄날은 18:00(3시간 뒤)이 어제 14:00 보다 가깝다
+    expect(closestShowId(springs.shows, now)).toBe('spring-2');
+    expect(closestShowId(lovers.shows, now)).toBe('love-2');
+    expect(closestShowId([], now)).toBeNull();
+  });
+
+  it('기본 회차는 공연과 상관없이 주소 → 기억 → 가장 가까운 회차 순이다', () => {
+    const now = Date.parse('2099-12-11T13:00:00+09:00');
+    expect(
+      pickShowId(shows, { requested: 'love-2', stored: 'spring-2', now })
+    ).toBe('love-2');
+    expect(pickShowId(shows, { requested: null, stored: 'love-1', now })).toBe(
+      'love-1'
+    );
+    expect(pickShowId(shows, { requested: null, stored: null, now })).toBe(
+      'spring-1'
+    );
   });
 });
 
