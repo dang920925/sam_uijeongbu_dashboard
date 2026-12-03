@@ -37,4 +37,6 @@ export const ROOT_KEYS = {
   roomBlock: ['room-block'] as const,
   /** R3 배역·캐스팅·참여자 — 배우 쪽(SCR-D05)·작품 쪽(SCR-D14)이 같은 데이터라 같은 접두사로 함께 무효화 */
   cast: ['cast'] as const,
+  /** 팀 자료실(작품별 드라이브 링크) — 공개 페이지·다른 도메인과 무관 */
+  material: ['material'] as const,
 };

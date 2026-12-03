@@ -33,6 +33,7 @@ import type {
 } from '@/src/types/booking';
 import type { ClassItemResponse } from '@/src/types/performance-class';
 import type { AdminPerformanceResponse } from '@/src/types/performance';
+import type { MaterialKind } from '@/src/types/performance-materials';
 
 export type SoftDeleted<T> = T & { deletedAt: string | null };
 
@@ -177,6 +178,19 @@ export interface MockCredit {
   createdAt: string;
 }
 
+/** 팀 자료(performance_materials — team-materials develop §1). 삭제는 deletedAt(소프트 삭제) */
+export interface MockMaterial {
+  id: string;
+  performanceId: string;
+  kind: MaterialKind;
+  title: string;
+  url: string;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: string | null;
+}
+
 /** 관리자 계정(U25) — null 이면 env MOCK_ADMIN_USERNAME/PASSWORD. sessionVersion 이 토큰 버전과 다르면 401 */
 export interface MockAccount {
   username: string | null;
@@ -214,6 +228,8 @@ export interface MockStore {
   roleCasts: MockRoleCast[];
   credits: MockCredit[];
   staffHistories: Map<string, { year: number; content: string }[]>;
+  /** 팀 자료실(작품별 드라이브 링크) */
+  materials: MockMaterial[];
   account: MockAccount;
   /** accessToken → 발급 당시 sessionVersion(U25 다른 기기 로그아웃 흉내) */
   sessionVersions: Map<string, number>;
@@ -280,6 +296,7 @@ function emptyStore(): MockStore {
     roleCasts: [],
     credits: [],
     staffHistories: new Map(),
+    materials: [],
     account: { username: null, password: null, sessionVersion: 0 },
     sessionVersions: new Map(),
     revalidateCalls: [],

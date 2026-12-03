@@ -56,6 +56,15 @@ export const endpoints = {
       `${admin}/performances/${id}/cast-card-ratio`,
     /** U48 홈페이지 미리보기 토큰(POST, 30분 — §25.9) */
     previewToken: (id: string) => `${admin}/performances/${id}/preview-token`,
+    /** 팀 자료실 목록 GET·추가 POST(team-materials develop §2 FN-TM1) */
+    materials: (id: string) => `${admin}/performances/${id}/materials`,
+    /** 팀 자료실 순서 PUT `{ materialIds }` — 그 작품 자료 전부 */
+    materialsOrder: (id: string) =>
+      `${admin}/performances/${id}/materials/order`,
+  },
+  /** 팀 자료 단건 PATCH·DELETE(team-materials FN-TM1) */
+  materials: {
+    detail: (id: string) => `${admin}/materials/${id}`,
   },
   /** U34 팀 계정 단건 — 재발급·사용 켜기/끄기 */
   teamAccounts: {

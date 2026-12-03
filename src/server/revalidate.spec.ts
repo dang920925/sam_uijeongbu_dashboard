@@ -208,6 +208,35 @@ describe('revalidateTargetsFor (develop §12.1 R-1)', () => {
     ).toEqual(['public:cast']);
   });
 
+  it('팀 자료실 추가·수정·삭제·순서 변경은 공개 페이지 무관이라 부르지 않는다', () => {
+    const MATERIAL_ID = '0190f0a1-2b3c-7000-8000-0000000000bb';
+    expect(
+      revalidateTargetsFor(
+        'POST',
+        `/v1/admin/performances/${PERF_ID}/materials`,
+        201
+      )
+    ).toBeNull();
+    expect(
+      revalidateTargetsFor(
+        'PUT',
+        `/v1/admin/performances/${PERF_ID}/materials/order`,
+        200
+      )
+    ).toBeNull();
+    expect(
+      revalidateTargetsFor('PATCH', `/v1/admin/materials/${MATERIAL_ID}`, 200)
+    ).toBeNull();
+    expect(
+      revalidateTargetsFor('DELETE', `/v1/admin/materials/${MATERIAL_ID}`, 204)
+    ).toBeNull();
+    // 공연 자체 변경은 그대로 공개 공연을 다시 불러온다
+    expect(
+      revalidateTargetsFor('PATCH', `/v1/admin/performances/${PERF_ID}`, 200)
+        ?.tags
+    ).toContain('public:performances');
+  });
+
   it('GET·실패 응답·공개 무관 경로는 부르지 않는다', () => {
     expect(revalidateTargetsFor('GET', '/v1/admin/staff', 200)).toBeNull();
     expect(revalidateTargetsFor('POST', '/v1/admin/staff', 400)).toBeNull();

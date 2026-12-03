@@ -14,6 +14,7 @@ import { depositDeviceRoutes } from '@/src/_mock/backend/handlers/deposit-device
 import { depositNotificationRoutes } from '@/src/_mock/backend/handlers/deposit-notifications';
 import { galleryRoutes } from '@/src/_mock/backend/handlers/galleries';
 import { inviteCodeRoutes } from '@/src/_mock/backend/handlers/invite-codes';
+import { materialRoutes } from '@/src/_mock/backend/handlers/materials';
 import { memberRoutes } from '@/src/_mock/backend/handlers/members';
 import { performanceRoutes } from '@/src/_mock/backend/handlers/performances';
 import { popupRoutes } from '@/src/_mock/backend/handlers/popups';
@@ -57,6 +58,8 @@ const ROUTES: MockRoute[] = [
   ...teamAccountRoutes,
   // R3 배역·참여자 — `members/{id}/cast-roles` 등이 단원 라우트보다 먼저(경로가 더 길어 겹치진 않지만 묶음을 한곳에)
   ...castRoutes,
+  // 팀 자료실 — `performances/{id}/materials…` 를 공연 라우트보다 먼저(묶음을 한곳에)
+  ...materialRoutes,
   ...performanceRoutes,
   ...memberRoutes,
   ...applicationRoutes,

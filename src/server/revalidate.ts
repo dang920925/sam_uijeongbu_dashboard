@@ -9,6 +9,8 @@
 // public:cast. 팀 구성(team-accounts/{id}/members)·팀 추가(performances/{id}/team-accounts)도 공개 캐스트의 팀 탭을 바꾼다(자체 결정).
 // (U51 §27.8) 배역 카드 비율(performances/{id}/cast-card-ratio PUT)도 public:cast. 사진 위치(…/display)는 기존 갈래 그대로.
 // 미리보기 토큰 발급(performances/{id}/preview-token)은 공개 데이터를 바꾸지 않는다 → null.
+// (team-materials) 팀 자료실(performances/{id}/materials… · materials/{id})은 로그인한 팀만 보는 no-store 응답이라
+// 공개 캐시와 무관 → null(공연 기본 분기로 떨어져 public:performances 를 쓸데없이 무효화하지 않게).
 // ----------------------------------------------------------------------
 import { readRevalidateConfig } from '@/src/server/server-config';
 
@@ -52,6 +54,11 @@ export function revalidateTargetsFor(
   const segments = match[1].split('/').filter(Boolean);
   const [resource, id, sub] = segments;
   if (resource === 'performances' && sub === 'preview-token') return null;
+  if (
+    (resource === 'performances' && sub === 'materials') ||
+    resource === 'materials'
+  )
+    return null;
   // R3 — 공연 아래 배역·격자·참여자, 회차 지정(shows/{id}/roles/{roleId}/cast)은 캐스트만 바뀐다
   if (
     (resource === 'performances' &&
