@@ -82,6 +82,7 @@ describe('validateMaterialForm', () => {
     ['호스트에 점 없음', 'https://localhost/a'],
     ['중간 공백', 'https://drive.google.com/a b'],
     ['https 만', 'https://'],
+    ['대문자 HTTPS', 'HTTPS://drive.google.com/file/d/abc/view'],
   ])('주소가 %s 이면 https 오류다(AC-3)', (_label, url) => {
     // Act & Assert
     expect(validateMaterialForm({ ...VALID, url }).url).toBe(MSG_TM2.URL_HTTPS);
@@ -111,7 +112,8 @@ describe('isAcceptableHttpsUrl', () => {
   it('forms.gle 등 다른 호스트의 https 주소도 받는다(호스트 제한 없음 J-TM2)', () => {
     // Act & Assert
     expect(isAcceptableHttpsUrl('https://forms.gle/abc')).toBe(true);
-    expect(isAcceptableHttpsUrl('HTTPS://drive.google.com/x')).toBe(true);
+    // 대문자 HTTPS:// 는 서버·DB CHECK 가 거부하므로 화면도 막는다(리뷰 제안 1)
+    expect(isAcceptableHttpsUrl('HTTPS://drive.google.com/x')).toBe(false);
   });
 });
 

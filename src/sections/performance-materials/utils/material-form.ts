@@ -36,7 +36,8 @@ export const UNTOUCHED_MATERIAL_FORM: MaterialFormTouched = {
   url: false,
 };
 
-const HTTPS_PREFIX = /^https:\/\//i;
+// 서버(admin-materials.constant)·DB CHECK 와 같게 소문자 https:// 만(대문자는 제출 전에 막는다)
+const HTTPS_PREFIX = /^https:\/\//;
 const WHITESPACE = /\s/;
 
 /** 서버가 받아 줄 https 주소인가(trim 뒤 값) */
