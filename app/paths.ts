@@ -15,6 +15,8 @@ export const paths = {
     teams: (id: string) => `/performances/${id}/teams`,
     /** SCR-D14 배역·캐스팅 탭(R3 — design §6 SCR-D14) */
     cast: (id: string) => `/performances/${id}/cast`,
+    /** team-materials 자료실 탭(공연 상세의 탭 끝 — designer SCR-TM2) */
+    materials: (id: string) => `/performances/${id}/materials`,
   },
   /** U34 연습실 예약 목록(관리자 — U23 캘린더 레이어는 T-SA 배포 뒤 연결) */
   roomReservations: '/room-reservations',

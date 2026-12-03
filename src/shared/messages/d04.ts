@@ -15,6 +15,8 @@ export const MSG_D04 = {
   TAB_TEAMS: '팀 계정',
   /** R3 SCR-D14 — design §6 SCR-D11 탭 "(R3) 배역·캐스팅"(제안) */
   TAB_CAST: '배역·캐스팅',
+  /** team-materials — design SCR-TM2 탭 "자료실"(제안, designer §3 그대로) */
+  TAB_MATERIALS: '자료실',
   /** 탭 목록 aria-label(접근성 전용, 자체 결정) */
   TABS_LABEL: '공연 상세 메뉴',
 
