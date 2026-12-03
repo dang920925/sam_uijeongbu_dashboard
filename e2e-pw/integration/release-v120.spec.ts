@@ -1,6 +1,6 @@
 // ----------------------------------------------------------------------
 // v1.2.0 배포 묶음 겹치는 영역 연동(리드) — INT_SCENARIO=v120 별도 실행에서만 돈다.
-// - 계정 설정(SCR-D15): 계정 변경(T-SA 이전 R1) 카드와 U37 '예매 알림' 카드가 한 화면에서 함께 동작하고,
+// - 계정 설정(SCR-D15): 계정 변경(T-SA 이전 R1) 카드와 U37 '예매·신청 알림' 카드가 한 화면에서 함께 동작하고,
 //   알림 카드는 실서버 VAPID 공개키를 BFF 로 받는다(세션 자동 연장 BFF 와 같은 경로).
 // - 예매 접수 → 새 예매 푸시: 로컬 목 푸시 서비스(https, INT_PUSH_ENDPOINT — 서버는 NODE_EXTRA_CA_CERTS 로 신뢰)를
 //   구독으로 DB 에 직접 넣고(API 는 알려진 푸시 호스트만 받으므로 — SSRF 방어 그대로), 공개 예매를 접수하면
@@ -67,7 +67,7 @@ test.describe('v1.2.0 겹치는 영역', () => {
     cleanupFixtures(FIXTURE_BASE);
   });
 
-  test('계정 설정: 계정 카드와 예매 알림 카드가 함께 보이고 알림 카드는 실서버 공개키를 받는다', async ({
+  test('계정 설정: 계정 카드와 예매·신청 알림 카드가 함께 보이고 알림 카드는 실서버 공개키를 받는다', async ({
     page,
   }) => {
     const publicKey = page.waitForResponse((res) =>
@@ -75,7 +75,9 @@ test.describe('v1.2.0 겹치는 영역', () => {
     );
     await page.goto('/account');
     expect((await publicKey).status()).toBe(200);
-    await expect(page.getByText('예매 알림', { exact: true })).toBeVisible();
+    await expect(
+      page.getByText('예매·신청 알림', { exact: true })
+    ).toBeVisible();
     await expect(page.getByLabel('새 아이디')).toBeVisible();
   });
 

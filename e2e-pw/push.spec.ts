@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------------
-// U37 대시보드 PWA + 새 예매 푸시(develop §21 · design §16) — SCR-D15 '예매 알림' 카드, 매니페스트, 서비스 워커.
+// U37 대시보드 PWA + 새 예매 푸시(develop §21 · design §16) — SCR-D15 '예매·신청 알림' 카드, 매니페스트, 서비스 워커.
 // 브라우저 푸시(Notification·PushManager)는 테스트 브라우저에 푸시 서비스가 없어 addInitScript 로 흉내 낸다(구독 endpoint 는
 // FCM 모양의 픽스처 주소). 서비스 워커(/sw.js)는 실제로 등록된다.
 // 수용 기준: PU-5(알림 주소 → 그 예매 강조·상세) · PU-6(서비스 워커가 fetch 를 가로채지 않음) · PU-7(토글 끄면 구독 삭제).
@@ -69,17 +69,17 @@ async function fakeBrowserPush(
 }
 
 function card(page: Page) {
-  return page.getByRole('region', { name: '예매 알림' });
+  return page.getByRole('region', { name: '예매·신청 알림' });
 }
 
 async function openAccount(page: Page) {
   await page.goto('/account');
   await expect(
-    card(page).getByRole('switch', { name: '이 기기에서 예매 알림 받기' })
+    card(page).getByRole('switch', { name: '이 기기에서 예매·신청 알림 받기' })
   ).toBeVisible();
 }
 
-test.describe('U37 예매 알림(SCR-D15)', () => {
+test.describe('U37 예매·신청 알림(SCR-D15)', () => {
   test.beforeEach(async ({ request }) => {
     await resetMock(request);
   });
@@ -92,8 +92,11 @@ test.describe('U37 예매 알림(SCR-D15)', () => {
     await fakeBrowserPush(page, 'granted');
     await openAccount(page);
     const toggle = card(page).getByRole('switch', {
-      name: '이 기기에서 예매 알림 받기',
+      name: '이 기기에서 예매·신청 알림 받기',
     });
+    await expect(card(page)).toContainText(
+      '홈페이지에서 새 예매나 참관·단원 상담 신청이 들어오면 이 기기로 알려 드립니다.'
+    );
     await expect(card(page)).toContainText('아직 알림을 받는 기기가 없습니다.');
     await expect(card(page)).toContainText(
       "iPhone 은 iOS 16.4 이상에서 '홈 화면에 추가'한 앱에서만 알림을 받을 수 있습니다."
@@ -102,7 +105,7 @@ test.describe('U37 예매 알림(SCR-D15)', () => {
     await toggle.click();
     // Assert
     await expect(
-      page.getByText('이 기기에서 예매 알림을 받습니다.')
+      page.getByText('이 기기에서 예매·신청 알림을 받습니다.')
     ).toBeVisible();
     await expect(toggle).toBeChecked();
     await expect(
@@ -122,7 +125,7 @@ test.describe('U37 예매 알림(SCR-D15)', () => {
     // Act — 끄기
     await toggle.click();
     await expect(
-      page.getByText('이 기기의 예매 알림을 껐습니다.')
+      page.getByText('이 기기의 예매·신청 알림을 껐습니다.')
     ).toBeVisible();
     await expect(toggle).not.toBeChecked();
     const end = await adminApi<{ items: PushDeviceItem[] }>(
@@ -146,7 +149,7 @@ test.describe('U37 예매 알림(SCR-D15)', () => {
     await fakeBrowserPush(page, 'granted');
     await openAccount(page);
     const toggle = card(page).getByRole('switch', {
-      name: '이 기기에서 예매 알림 받기',
+      name: '이 기기에서 예매·신청 알림 받기',
     });
     await expect(toggle).not.toBeChecked();
     await expect(card(page)).toContainText('iPhone · Safari');
@@ -167,7 +170,7 @@ test.describe('U37 예매 알림(SCR-D15)', () => {
     await openAccount(page);
 
     await card(page)
-      .getByRole('switch', { name: '이 기기에서 예매 알림 받기' })
+      .getByRole('switch', { name: '이 기기에서 예매·신청 알림 받기' })
       .click();
 
     await expect(card(page).getByRole('alert')).toHaveText(
@@ -193,7 +196,9 @@ test.describe('U37 예매 알림(SCR-D15)', () => {
       '이 서버에서는 알림 기능이 꺼져 있습니다.'
     );
     await expect(
-      card(page).getByRole('switch', { name: '이 기기에서 예매 알림 받기' })
+      card(page).getByRole('switch', {
+        name: '이 기기에서 예매·신청 알림 받기',
+      })
     ).toBeDisabled();
     await expect(
       card(page).getByRole('button', { name: '시험 알림 보내기' })
