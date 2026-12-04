@@ -271,14 +271,18 @@ test.describe('U37 PWA', () => {
     const manifest = (await response.json()) as {
       name: string;
       display: string;
-      icons: { src: string; sizes: string }[];
+      icons: { src: string; sizes: string; purpose?: string }[];
     };
     expect(manifest.name).toBe('SAM 의정부 관리');
     expect(manifest.display).toBe('standalone');
-    expect(manifest.icons.map((icon) => icon.sizes)).toEqual([
-      '192x192',
-      '512x512',
-      '180x180',
+    expect(
+      manifest.icons.map((icon) => `${icon.sizes} ${icon.purpose ?? 'any'}`)
+    ).toEqual([
+      '192x192 any',
+      '512x512 any',
+      '192x192 maskable',
+      '512x512 maskable',
+      '180x180 any',
     ]);
     for (const icon of manifest.icons) {
       expect((await anonymous.get(icon.src)).status()).toBe(200);
