@@ -1,20 +1,21 @@
 // ----------------------------------------------------------------------
 // SCR-D15 '예매·신청 알림' 기기 목록(U37, design §16) — 기기 이름 · 등록일 · (이 기기) · 삭제. 비면 안내 한 줄.
+// (apk-push SCR-AP1) 웹 구독과 관리자 앱 기기를 한 목록에 — 행 모양은 같고 키만 종류별로 나눈다.
 // ----------------------------------------------------------------------
 import Box from '@mui/material/Box';
 import IconButton from '@mui/material/IconButton';
 
-import type { PushDevice } from '@/src/api/push-mapper';
 import { Iconify } from '@/src/components/iconify';
 import { Label } from '@/src/components/label';
 import { Typo } from '@/src/components/typo';
+import type { PushCardDevice } from '@/src/sections/account/utils/merge-push-devices';
 import { MSG_D15_PUSH } from '@/src/shared/messages/d15-push';
 import { RADIUS } from '@/src/theme/layout-tokens';
 
 interface PushDeviceListProps {
-  devices: PushDevice[];
+  devices: PushCardDevice[];
   disabled: boolean;
-  onDelete: (device: PushDevice) => void;
+  onDelete: (device: PushCardDevice) => void;
 }
 
 export function PushDeviceList({
@@ -49,7 +50,7 @@ export function PushDeviceList({
           {devices.map((device) => (
             <Box
               component='li'
-              key={device.id}
+              key={`${device.kind}-${device.id}`}
               sx={{
                 display: 'flex',
                 alignItems: 'center',

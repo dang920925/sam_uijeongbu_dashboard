@@ -38,6 +38,14 @@ export const MSG_D15_PUSH = {
   TEST_NONE: '알림을 받을 기기가 없습니다.',
   /** (apk-push) 기기 목록의 관리자 앱 기기 이름 머리 — design SCR-AP1 제안 문구 "SAM 의정부 관리 앱 · {기기 이름}" */
   APP_DEVICE_PREFIX: 'SAM 의정부 관리 앱',
+  /** (apk-push) 관리자 앱 안 토글 — design SCR-AP1 제안 문구 */
+  APP_TOGGLE: '이 앱에서 예매·신청 알림 받기',
+  /** (apk-push) 브리지 없는 구버전 앱(1.1.0) — design SCR-AP1 제안 문구 */
+  APP_OUTDATED: '앱을 1.2.0 으로 업데이트하면 이 앱에서 알림을 받을 수 있어요.',
+  /** (apk-push) 앱 알림 권한 거부 — design SCR-AP1 제안 문구 */
+  APP_DENIED: '폰 설정 → 애플리케이션 → SAM 의정부 관리 → 알림을 켜 주세요.',
+  /** (apk-push) 앱 안에서는 iOS 안내 대신 — design SCR-AP1 제안 문구 */
+  APP_DESCRIPTION_NOTE: '알림을 누르면 이 앱에서 해당 화면이 열려요.',
   /** 브라우저 구독 실패(권한 외 — 자체 문구) */
   SUBSCRIBE_FAILED: '알림을 켜지 못했습니다. 잠시 후 다시 시도해주세요.',
 } as const;

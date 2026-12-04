@@ -18,6 +18,6 @@
 | SCR-TM2 | 자료실(team-materials) | `/performances/[id]/materials` | `src/sections/performance-materials` | 공연 상세 탭 끝 · 안내 Alert(info) · 종류 묶음 표(lg — 묶음 머리 행 라벨+개수, ▲▼ 같은 묶음 안만, MUI Table 직접 — DataTable 에 묶음 행 없음)/묶음 카드(lg 미만) + 추가·수정 Dialog(종류·이름 n/100·https 주소) · 삭제 ConfirmDialog | 묶음 표 정본 |
 | SCR-D12 | 예매 관리(R1) | `/reservations` | `src/sections/reservations` | 공연 선택(U69 예매 시작된 작품만 + 닫힌 작품 보기 체크 · 없음 안내) · KPI 4 + 탭(예매·집계·초대 링크) · 표(lg)/카드 + 상세 드로어 | — |
 | SCR-D13 | 입장 체크(R1) | `/admission` | `src/sections/admission` | 휴대폰 우선 리스트(현황·검색 고정, 터치 48) · 회차 고르기 = 공연 드롭다운 + 회차 탭(6개 이하)/드롭다운(U75) · md 2열 · lg 표 + 현황 패널 | 현장 리스트 정본 |
-| SCR-D15 | 계정 설정(R1) | `/account` | `src/sections/account` | 전체 페이지 폼(카드 1, 최대 480) + U37 예매·신청 알림 카드(토글·기기 목록·시험 알림·iOS 안내) | — |
+| SCR-D15 | 계정 설정(R1) | `/account` | `src/sections/account` | 전체 페이지 폼(카드 1, 최대 480) + U37 예매·신청 알림 카드(토글·기기 목록·시험 알림·iOS 안내 — 관리자 앱 안(apk-push SCR-AP1)이면 '이 앱에서' 토글·구버전/권한 거부 안내·앱 안내, 목록은 웹+앱 기기) | — |
 | — | 헤더 예매번호로 찾기(R1) | (전체 헤더) | `src/layouts/admin/quick-search` | 검색 + 결과 목록 + 상세 드로어 | — |
 | — | 404·오류 | `not-found`·`error`·`global-error` | `src/sections/app-state` | 상태 화면 | — |

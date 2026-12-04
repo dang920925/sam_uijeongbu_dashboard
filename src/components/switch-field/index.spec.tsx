@@ -39,6 +39,51 @@ describe('SwitchField', () => {
     expect(input.hasAttribute('aria-describedby')).toBe(false);
   });
 
+  it('describedBy 가 있으면 바깥 설명 요소 id 를 aria-describedby 로 잇는다(apk-push SCR-AP1)', () => {
+    // Arrange
+    render(
+      <>
+        <SwitchField
+          label='이 앱에서 예매·신청 알림 받기'
+          checked={false}
+          disabled
+          onChange={vi.fn()}
+          describedBy='fixture-reason'
+        />
+        <p id='fixture-reason'>
+          앱을 1.2.0 으로 업데이트하면 이 앱에서 알림을 받을 수 있어요.
+        </p>
+      </>
+    );
+    // Act
+    const input = screen.getByRole('switch', {
+      name: '이 앱에서 예매·신청 알림 받기',
+    });
+    // Assert
+    expect(input.getAttribute('aria-describedby')).toBe('fixture-reason');
+    expect(input).toHaveProperty('disabled', true);
+  });
+
+  it('helperText 와 describedBy 가 함께 있으면 두 id 를 모두 잇는다', () => {
+    // Arrange
+    render(
+      <SwitchField
+        label='단원 모집 중'
+        checked={false}
+        onChange={vi.fn()}
+        helperText='도움말'
+        describedBy='fixture-reason'
+      />
+    );
+    // Act
+    const input = screen.getByRole('switch', { name: '단원 모집 중' });
+    const helper = screen.getByText('도움말');
+    // Assert
+    expect(input.getAttribute('aria-describedby')).toBe(
+      `${helper.id} fixture-reason`
+    );
+  });
+
   it('스위치를 누르면 바뀐 값으로 onChange 를 부른다', () => {
     // Arrange
     const onChange = vi.fn();

@@ -4,6 +4,8 @@
 // SCR-D15 '예매·신청 알림' 카드 View(U37, design §16) — props 만으로 그린다. 계정 카드와 같은 카드·간격·알림 모양을 쓴다.
 // 순서: 제목·설명 → 토글 → (권한 거부·미지원·서버 꺼짐 안내) → 기기 목록 → 시험 알림 → iOS 안내(info, 항상).
 // 토글은 사용 가능(ready)일 때만 켤 수 있고, 작업 중에는 모두 잠근다.
+// (apk-push SCR-AP1) 관리자 앱 안(isApp)이면 토글 문구가 '이 앱에서 …', 하단 안내가 iOS 대신 앱 안내다. 앱 구버전·앱 권한 거부는
+// 각자 문구로 막는다. 막힌 이유 알림은 스위치의 aria-describedby 로 잇는다(브라우저 상태도 같다).
 // ----------------------------------------------------------------------
 import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
@@ -23,16 +25,21 @@ type PushSettingsViewProps = Omit<
 > & { status: Exclude<PushCardStatus, 'loading' | 'error'> };
 
 const BLOCKED_MESSAGE: Record<
-  Exclude<PushCardStatus, 'loading' | 'error' | 'ready'>,
+  Exclude<PushCardStatus, 'loading' | 'error' | 'ready' | 'app-ready'>,
   string
 > = {
   'server-disabled': MSG_D15_PUSH.SERVER_DISABLED,
   unsupported: MSG_D15_PUSH.UNSUPPORTED,
   denied: MSG_D15_PUSH.PERMISSION_DENIED,
+  'app-outdated': MSG_D15_PUSH.APP_OUTDATED,
+  'app-denied': MSG_D15_PUSH.APP_DENIED,
 };
+
+const BLOCKED_ID = 'push-settings-blocked';
 
 export function PushSettingsView({
   status,
+  isApp,
   enabled,
   devices,
   isBusy,
@@ -40,7 +47,10 @@ export function PushSettingsView({
   onDeleteDevice,
   onSendTest,
 }: PushSettingsViewProps) {
-  const blocked = status === 'ready' ? null : BLOCKED_MESSAGE[status];
+  const blocked =
+    status === 'ready' || status === 'app-ready'
+      ? null
+      : BLOCKED_MESSAGE[status];
   return (
     <Card
       component='section'
@@ -63,12 +73,15 @@ export function PushSettingsView({
       </div>
 
       <SwitchField
-        label={MSG_D15_PUSH.TOGGLE}
+        label={isApp ? MSG_D15_PUSH.APP_TOGGLE : MSG_D15_PUSH.TOGGLE}
         checked={enabled}
         disabled={isBusy || (blocked !== null && !enabled)}
         onChange={onToggle}
+        {...(blocked ? { describedBy: BLOCKED_ID } : {})}
       />
-      {blocked ? <AccountAlert tone='error' message={blocked} /> : null}
+      {blocked ? (
+        <AccountAlert id={BLOCKED_ID} tone='error' message={blocked} />
+      ) : null}
 
       <Divider />
 
@@ -90,7 +103,12 @@ export function PushSettingsView({
         {MSG_D15_PUSH.TEST}
       </Button>
 
-      <AccountAlert tone='info' message={MSG_D15_PUSH.IOS_NOTICE} />
+      <AccountAlert
+        tone='info'
+        message={
+          isApp ? MSG_D15_PUSH.APP_DESCRIPTION_NOTE : MSG_D15_PUSH.IOS_NOTICE
+        }
+      />
     </Card>
   );
 }

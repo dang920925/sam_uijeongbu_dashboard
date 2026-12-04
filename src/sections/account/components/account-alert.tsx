@@ -12,12 +12,15 @@ interface AccountAlertProps {
   tone: 'error' | 'info';
   message: string;
   locked?: boolean;
+  /** 다른 요소가 aria-describedby 로 가리킬 때(apk-push 알림 카드 비활성 이유) */
+  id?: string;
 }
 
 export function AccountAlert({
   tone,
   message,
   locked = false,
+  id,
 }: AccountAlertProps) {
   const isError = tone === 'error';
   const icon = !isError
@@ -27,6 +30,7 @@ export function AccountAlert({
       : 'solar:danger-circle-linear';
   return (
     <Box
+      id={id}
       role={isError ? 'alert' : undefined}
       sx={{
         display: 'flex',
