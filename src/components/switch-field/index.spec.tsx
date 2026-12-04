@@ -17,13 +17,13 @@ describe('SwitchField', () => {
         label='단원 모집 중'
         checked={false}
         onChange={vi.fn()}
-        helperText="켜면 홈페이지 단원 등록 상담의 '참가해 보고 싶은 작품'에 표시돼요."
+        helperText="켜면 홈페이지 참관 신청의 '관심 작품'과 단원 등록 상담의 '참가하고 싶은 작품' 목록에 표시돼요. 공연 예정 작품도 켤 수 있어요."
       />
     );
     // Act
     const input = screen.getByRole('switch', { name: '단원 모집 중' });
     const helper = screen.getByText(
-      "켜면 홈페이지 단원 등록 상담의 '참가해 보고 싶은 작품'에 표시돼요."
+      "켜면 홈페이지 참관 신청의 '관심 작품'과 단원 등록 상담의 '참가하고 싶은 작품' 목록에 표시돼요. 공연 예정 작품도 켤 수 있어요."
     );
     // Assert
     expect(helper.id).not.toBe('');

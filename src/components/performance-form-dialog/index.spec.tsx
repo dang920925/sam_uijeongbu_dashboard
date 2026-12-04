@@ -9,7 +9,7 @@ import type { PerformanceFormInput } from '@/src/types/performance';
 // recruiting-switch AC-6 — 공연 추가·수정 폼의 "단원 모집 중" 스위치와 도움말.
 
 const HELP =
-  "켜면 홈페이지 단원 등록 상담의 '참가해 보고 싶은 작품'에 표시돼요.";
+  "켜면 홈페이지 참관 신청의 '관심 작품'과 단원 등록 상담의 '참가하고 싶은 작품' 목록에 표시돼요. 공연 예정 작품도 켤 수 있어요.";
 
 function renderDialog(
   mode: 'create' | 'edit',
