@@ -92,7 +92,7 @@ describe('public/sw.js', () => {
     expect(worker.showNotification).toHaveBeenCalledWith('새 예매', {
       body: 'Dear 12/12 14:00 · 2매 (입금 대기)',
       icon: '/icons/icon-192.png',
-      badge: '/icons/icon-192.png',
+      badge: '/icons/badge-96.png',
       lang: 'ko',
       data: { url: `${ORIGIN}/reservations?performanceId=p1&q=0420` },
     });
