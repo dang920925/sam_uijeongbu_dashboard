@@ -1,7 +1,8 @@
 // ----------------------------------------------------------------------
 // SCR-D04 공연 상세·반 관리(FN-09·FN-10) — 정보 카드(KST 등록일·노출·상세 이미지 수), 404,
 // 반 충돌(사전 경고·요일 비활성·서버 409 CLS_002 문구), 마감일 지난 반·비활성 반과는 충돌 없음,
-// 반 수정·삭제(ConfirmDialog), 공연 수정(공용 다이얼로그), ← 뒤로.
+// 반 수정·삭제(ConfirmDialog), 공연 수정(공용 다이얼로그), ← 뒤로,
+// 공연 수정에서 단원 모집 중 켜기 → 새로고침 뒤 정보 카드 "모집 중"(recruiting-switch AC-6).
 // desktop 은 표, mobile 은 카드 — 보이는 요소만 골라 같은 테스트로 돈다.
 // ----------------------------------------------------------------------
 import {
@@ -14,6 +15,9 @@ import {
 import { adminApi, resetMock } from '@/e2e-pw/support/mock-api';
 
 const PREFIX = 'fixture-1-w2-';
+/** recruiting-switch AC-6 도움말 — 글자 그대로 비교(PT-012) */
+const RECRUITING_HELP =
+  "켜면 홈페이지 단원 등록 상담의 '참가해 보고 싶은 작품'에 표시돼요.";
 
 interface Created {
   id: string;
@@ -314,5 +318,37 @@ test.describe('SCR-D04 공연 상세·반 관리', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: `${PREFIX}수정 후` })
     ).toBeVisible();
+  });
+
+  test('공연 수정에서 "단원 모집 중" 을 켜고 저장하면 새로고침 뒤 정보 카드에 "모집 중" 을 보인다', async ({
+    page,
+    request,
+  }) => {
+    // Arrange — memberRecruiting 생략 = 꺼짐
+    const { id } = await createPerformance(request, `${PREFIX}모집`);
+    await page.goto(`/performances/${id}`);
+    await expect(visible(page, '모집 안 함')).toBeVisible();
+    await page.getByRole('button', { name: '수정', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: '공연 수정' });
+    const toggle = dialog.getByRole('switch', { name: '단원 모집 중' });
+    await expect(toggle).not.toBeChecked();
+    await expect(toggle).toHaveAccessibleDescription(RECRUITING_HELP);
+    const helperId = await dialog
+      .getByText(RECRUITING_HELP, { exact: true })
+      .getAttribute('id');
+    expect(helperId).toBeTruthy();
+    await expect(toggle).toHaveAttribute('aria-describedby', helperId ?? '');
+    // Act
+    await toggle.click();
+    await expect(toggle).toBeChecked();
+    await dialog.getByRole('button', { name: '저장' }).click();
+    await expect(dialog).toBeHidden();
+    await page.reload();
+    // Assert
+    await expect(visible(page, '단원 모집 중')).toBeVisible();
+    await expect(visible(page, '모집 중')).toBeVisible();
+    await expect(
+      page.getByText('모집 안 함', { exact: true }).filter({ visible: true })
+    ).toHaveCount(0);
   });
 });

@@ -1,7 +1,8 @@
 // ----------------------------------------------------------------------
 // SCR-D03 공연 관리(FN-09·FN-18) — 빈 상태, "공연 추가" 성공 시 닫히고 목록에 실제 등록일(B1),
 // 생성 실패는 다이얼로그 안 문구, 21건 이상일 때만 페이지네이션(20건 단위 — B10), 행 클릭 → 상세,
-// 노출/비노출·포스터 썸네일(D5). desktop 은 표 행, mobile 은 카드(role=button)로 찾는다.
+// 노출/비노출·포스터 썸네일(D5), 단원 모집 중 스위치 기본 꺼짐·도움말과 켠 작품만 "모집 중"(recruiting-switch AC-6·AC-7).
+// desktop 은 표 행, mobile 은 카드(role=button)로 찾는다.
 // ----------------------------------------------------------------------
 import { expect, test, type Page } from '@playwright/test';
 
@@ -12,6 +13,9 @@ import {
 } from '@/e2e-pw/support/mock-api';
 
 const PREFIX = 'fixture-1-w1-';
+/** recruiting-switch AC-6 도움말 — 글자 그대로 비교(PT-012) */
+const RECRUITING_HELP =
+  "켜면 홈페이지 단원 등록 상담의 '참가해 보고 싶은 작품'에 표시돼요.";
 
 interface CreatedPerformance {
   id: string;
@@ -188,5 +192,63 @@ test.describe('SCR-D03 공연 관리', () => {
     await hiddenRow.click();
     // Assert
     await expect(page).toHaveURL(new RegExp(`/performances/${hidden.id}$`));
+  });
+
+  test('공연 추가 폼의 "단원 모집 중" 스위치는 꺼져 있고 도움말로 설명된다', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/performances');
+    await page.getByRole('button', { name: '공연 추가' }).click();
+    const dialog = page.getByRole('dialog', { name: '공연 추가' });
+    // Act
+    const toggle = dialog.getByRole('switch', { name: '단원 모집 중' });
+    // Assert
+    await expect(toggle).not.toBeChecked();
+    await expect(toggle).toHaveAccessibleDescription(RECRUITING_HELP);
+    const helperId = await dialog
+      .getByText(RECRUITING_HELP, { exact: true })
+      .getAttribute('id');
+    expect(helperId).toBeTruthy();
+    await expect(toggle).toHaveAttribute('aria-describedby', helperId ?? '');
+  });
+
+  test('단원 모집 중을 켠 작품의 행·카드에만 "모집 중" 을 보인다', async ({
+    page,
+    request,
+    isMobile,
+  }) => {
+    // Arrange
+    await adminApi(request, 'POST', '/admin/performances', {
+      title: `${PREFIX}모집`,
+      type: 'MUSICAL',
+      status: 'ONGOING',
+      memberRecruiting: true,
+    });
+    await adminApi(request, 'POST', '/admin/performances', {
+      title: `${PREFIX}모집 안 함`,
+      type: 'PLAY',
+      status: 'ONGOING',
+    });
+    // Act
+    await page.goto('/performances');
+    const onRow = rowOf(page, isMobile, `${PREFIX}모집`);
+    const offRow = rowOf(page, isMobile, `${PREFIX}모집 안 함`);
+    await expect(onRow).toBeVisible();
+    await expect(offRow).toBeVisible();
+    // Assert — 표(desktop)·카드(mobile)가 둘 다 DOM 에 있으므로 보이는 쪽만 센다(PT-007)
+    const shown = page
+      .getByText('모집 중', { exact: true })
+      .filter({ visible: true });
+    await expect(shown).toHaveCount(1);
+    await expect(onRow.getByText('모집 중', { exact: true })).toBeVisible();
+    await expect(offRow).not.toContainText('모집 중');
+    if (!isMobile) {
+      await expect(
+        page
+          .getByRole('columnheader', { name: '모집', exact: true })
+          .filter({ visible: true })
+      ).toHaveCount(1);
+    }
   });
 });
