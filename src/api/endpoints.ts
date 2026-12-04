@@ -209,10 +209,11 @@ export const endpoints = {
     list: `${admin}/deposit-devices`,
     revoke: (id: string) => `${admin}/deposit-devices/${id}`,
   },
-  /** U37 새 예매 푸시(develop §21) — 공개키 · 내 기기 GET·POST·DELETE · 시험 발송 */
+  /** U37 새 예매 푸시(develop §21) — 공개키 · 내 기기 GET·POST·DELETE · 시험 발송 · (apk-push) 관리자 앱 기기 GET·POST·DELETE */
   push: {
     publicKey: `${admin}/push/public-key`,
     subscriptions: `${admin}/push/subscriptions`,
+    appDevices: `${admin}/push/app-devices`,
     test: `${admin}/push/test`,
   },
 } as const;

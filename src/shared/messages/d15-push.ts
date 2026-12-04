@@ -36,6 +36,8 @@ export const MSG_D15_PUSH = {
   DEVICE_DELETED: '알림 기기를 삭제했습니다.',
   TEST_SENT: (n: number) => `시험 알림을 보냈습니다. (${n}대)`,
   TEST_NONE: '알림을 받을 기기가 없습니다.',
+  /** (apk-push) 기기 목록의 관리자 앱 기기 이름 머리 — design SCR-AP1 제안 문구 "SAM 의정부 관리 앱 · {기기 이름}" */
+  APP_DEVICE_PREFIX: 'SAM 의정부 관리 앱',
   /** 브라우저 구독 실패(권한 외 — 자체 문구) */
   SUBSCRIBE_FAILED: '알림을 켜지 못했습니다. 잠시 후 다시 시도해주세요.',
 } as const;

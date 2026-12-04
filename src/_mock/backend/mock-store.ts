@@ -263,6 +263,17 @@ export interface MockStore {
   pushEnabled: boolean;
   /** U37 — 시험 알림 발송 기록(E2E 확인용) */
   pushTestCalls: number;
+  /** apk-push 관리자 앱 기기 — 목 계정은 하나라 계정 구분 없이 목록 하나(registrationId 유일) */
+  appPushDevices: {
+    id: string;
+    registrationId: string;
+    deviceName: string | null;
+    appVersion: string | null;
+    createdAt: string;
+    updatedAt: string;
+  }[];
+  /** apk-push — false 면 서버 FCM 설정 없음 흉내(appPushEnabled false · 앱 기기 등록 503 PUSH_001) */
+  appPushEnabled: boolean;
   /** R2 입금 알림 */
   depositNotifications: MockDepositNotification[];
   /** U43 입금 알림 기기(해제 안 된 것만 — 목은 해제하면 지운다) */
@@ -309,6 +320,8 @@ function emptyStore(): MockStore {
     pushDevices: [],
     pushEnabled: true,
     pushTestCalls: 0,
+    appPushDevices: [],
+    appPushEnabled: true,
     depositNotifications: [],
     depositDevices: [],
   };
