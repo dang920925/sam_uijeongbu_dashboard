@@ -20,6 +20,7 @@ const performance: Performance = {
   status: 'ONGOING',
   isVisible: false,
   seatSelectionEnabled: false,
+  memberRecruiting: false,
   posterImageUrl: null,
   createdAt: '2026-11-18T15:30:00.000Z',
   description: '  ',

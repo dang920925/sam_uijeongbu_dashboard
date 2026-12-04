@@ -34,6 +34,8 @@ export function fromPerformanceListItemResponse(
     posterImageUrl: res.posterImageUrl ?? null,
     createdAt: res.createdAt,
     seatSelectionEnabled: res.seatSelectionEnabled === true,
+    // 옛 응답(필드 없음)·boolean 아닌 값은 false
+    memberRecruiting: res.memberRecruiting === true,
   };
 }
 
@@ -60,6 +62,7 @@ export function toPerformanceUpsertRequest(
     posterImageUrl: input.posterImageUrl,
     detailImageUrls: input.detailImageUrls,
     isVisible: input.isVisible,
+    memberRecruiting: input.memberRecruiting,
   };
 }
 
@@ -75,6 +78,7 @@ export function toPerformanceFormInput(
     posterImageUrl: performance.posterImageUrl,
     detailImageUrls: performance.detailImageUrls,
     isVisible: performance.isVisible,
+    memberRecruiting: performance.memberRecruiting,
   };
 }
 

@@ -61,6 +61,7 @@ describe('sam-credits-display', () => {
       createdAt: '2026-11-20T00:00:00.000Z',
       // T-SEAT(U35) 필드 — v1.3.0 합치기
       seatSelectionEnabled: false,
+      memberRecruiting: false,
     };
     expect(
       toPerformanceOptions([

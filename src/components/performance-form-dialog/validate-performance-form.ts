@@ -14,7 +14,7 @@ export function validatePerformanceForm(
   };
 }
 
-/** 새 공연 기본값 — 타입 연극·상태 예정(현행 기본값), 노출 켬(develop 기본 true) */
+/** 새 공연 기본값 — 타입 연극·상태 예정(현행 기본값), 노출 켬(develop 기본 true), 단원 모집 끔(recruiting-switch 기본 false) */
 export const EMPTY_PERFORMANCE_FORM: PerformanceFormInput = {
   title: '',
   type: 'PLAY',
@@ -23,4 +23,5 @@ export const EMPTY_PERFORMANCE_FORM: PerformanceFormInput = {
   posterImageUrl: null,
   detailImageUrls: [],
   isVisible: true,
+  memberRecruiting: false,
 };

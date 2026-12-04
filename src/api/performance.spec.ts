@@ -69,6 +69,36 @@ describe('fetchPerformance', () => {
     expect(result.title).toBe('fixture-공연');
     expect(result.isVisible).toBe(false);
     expect(result.detailImageUrls).toEqual([]);
+    // memberRecruiting 이 없는 옛 응답 → false
+    expect(result.memberRecruiting).toBe(false);
+  });
+
+  it('서버 응답의 memberRecruiting true 를 화면 모델에 그대로 싣는다', async () => {
+    // Arrange
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        jsonResponse(200, {
+          id: ID,
+          title: 'fixture-공연',
+          type: 'PLAY',
+          status: 'ONGOING',
+          isVisible: true,
+          posterImageUrl: null,
+          createdAt: '2026-11-18T15:30:00.000Z',
+          seatSelectionEnabled: false,
+          memberRecruiting: true,
+          description: null,
+          detailImageUrls: [],
+          castPublic: false,
+          updatedAt: '2026-11-18T15:30:00.000Z',
+        })
+      )
+    );
+    // Act
+    const result = await fetchPerformance(ID);
+    // Assert
+    expect(result.memberRecruiting).toBe(true);
   });
 
   it('id 형식 오류(400 COMMON_001)는 404 로 번역하고 서버 본문을 유지한다', async () => {

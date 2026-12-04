@@ -1,5 +1,6 @@
 // ----------------------------------------------------------------------
 // 목 공연·반(FN-09·10) — develop §3.4. 소프트 삭제, createdAt desc, 반 충돌 409 CLS_002 · 종료≤시작 400 CLS_003.
+// 공연 PATCH 는 서버 ValidationPipe 순서대로 본문 검증(400 COMMON_001) → 대상 존재(404 PERF_001)(PT-006).
 // ----------------------------------------------------------------------
 import { provisionMockTeam } from '@/src/_mock/backend/handlers/team-accounts';
 import {
@@ -30,6 +31,10 @@ import {
 import type { ClassItemResponse } from '@/src/types/performance-class';
 import type { AdminPerformanceResponse } from '@/src/types/performance';
 
+/** 서버 Create/UpdatePerformanceRequestDto 의 @IsBoolean 문구 */
+const MEMBER_RECRUITING_INVALID_MESSAGE =
+  'memberRecruiting 은 true 또는 false 여야 합니다.';
+
 function findPerformance(id: string) {
   return getStore().performances.find(
     (p) => p.id === id && p.deletedAt === null
@@ -46,6 +51,7 @@ function toListItem(p: AdminPerformanceResponse) {
     posterImageUrl,
     createdAt,
     seatSelectionEnabled,
+    memberRecruiting,
   } = p;
   return {
     id,
@@ -56,6 +62,7 @@ function toListItem(p: AdminPerformanceResponse) {
     posterImageUrl,
     createdAt,
     seatSelectionEnabled: seatSelectionEnabled ?? false,
+    memberRecruiting: memberRecruiting ?? false,
   };
 }
 
@@ -112,6 +119,12 @@ function applyPerformance(
   if ('castPublic' in b) {
     if (typeof b.castPublic !== 'boolean') return validationError(ctx);
     target.castPublic = b.castPublic;
+  }
+  // 단원 모집 중(recruiting-switch FN-RS2) — null·비 boolean 은 서버 DTO 문구 그대로 400
+  if ('memberRecruiting' in b) {
+    if (typeof b.memberRecruiting !== 'boolean')
+      return validationError(ctx, MEMBER_RECRUITING_INVALID_MESSAGE);
+    target.memberRecruiting = b.memberRecruiting;
   }
   return null;
 }
@@ -213,6 +226,7 @@ export const performanceRoutes: MockRoute[] = [
         detailImageUrls: [],
         isVisible: true,
         seatSelectionEnabled: false,
+        memberRecruiting: false,
       };
       const invalid = applyPerformance(ctx, draft, true);
       if (invalid) return invalid;
@@ -246,12 +260,12 @@ export const performanceRoutes: MockRoute[] = [
     pattern: /^\/v1\/admin\/performances\/(?<id>[^/]+)$/,
     auth: true,
     handle: (ctx) => {
-      const p = findPerformance(ctx.params.id);
-      if (!p)
-        return apiError(ctx, 404, 'PERF_001', '작품 정보를 찾을 수 없습니다.');
       const patch: Partial<AdminPerformanceResponse> = {};
       const invalid = applyPerformance(ctx, patch, false);
       if (invalid) return invalid;
+      const p = findPerformance(ctx.params.id);
+      if (!p)
+        return apiError(ctx, 404, 'PERF_001', '작품 정보를 찾을 수 없습니다.');
       Object.assign(p, patch, { updatedAt: nowIso() });
       return json(toDetail(p));
     },

@@ -11,6 +11,8 @@ export interface AdminPerformanceListItemResponse {
   createdAt: string;
   /** U35 좌석 지정 예매 스위치(back-end §16 — 관리 공연 목록·상세) */
   seatSelectionEnabled: boolean;
+  /** 단원 모집 중 스위치(recruiting-switch develop §2 FN-RS2 — 관리 공연 목록·상세) */
+  memberRecruiting: boolean;
 }
 
 export interface AdminPerformanceResponse extends AdminPerformanceListItemResponse {
@@ -29,6 +31,8 @@ export interface PerformanceUpsertRequest {
   posterImageUrl?: string | null;
   detailImageUrls?: string[];
   isVisible?: boolean;
+  /** 단원 모집 중(생략: POST=false · PATCH=그대로, null·비 boolean 은 400 COMMON_001) */
+  memberRecruiting?: boolean;
 }
 
 export interface PerformanceListQuery {
@@ -49,6 +53,8 @@ export interface PerformanceSummary {
   createdAt: string;
   /** U35 — 응답에 없으면 false */
   seatSelectionEnabled: boolean;
+  /** 단원 모집 중 — 옛 응답(필드 없음)이면 false */
+  memberRecruiting: boolean;
 }
 
 /** 화면 모델 — 상세 */
@@ -69,4 +75,6 @@ export interface PerformanceFormInput {
   posterImageUrl: string | null;
   detailImageUrls: string[];
   isVisible: boolean;
+  /** 단원 모집 중(추가 기본 false) */
+  memberRecruiting: boolean;
 }
