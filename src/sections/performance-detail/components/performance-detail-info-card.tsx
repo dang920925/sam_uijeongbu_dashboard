@@ -1,6 +1,6 @@
 // ----------------------------------------------------------------------
 // "공연 정보" 카드 — 포스터 96(2:3, 없으면 "포스터 없음" 자리) + 2열 정보(designer `.d04-info`).
-// 공연명·타입·상태·등록일·[D5] 홈페이지 노출·상세 이미지 [n]장·설명(2열 걸침, 없으면 숨김 — 현행 :220).
+// 공연명·타입·상태·등록일·[D5] 홈페이지 노출·단원 모집 중(recruiting-switch)·상세 이미지 [n]장·설명(2열 걸침, 없으면 숨김 — 현행 :220).
 // xs 는 포스터가 위. 오른쪽 위 "수정"(outlined sm).
 // ----------------------------------------------------------------------
 import Button from '@mui/material/Button';
@@ -105,6 +105,13 @@ export function PerformanceDetailInfoCard({
                 {info.visibleText}
               </Typo.Badge.Regular>
             </span>
+          </InfoItem>
+          <InfoItem label={MSG_PERF_FORM.MEMBER_RECRUITING}>
+            <Typo.Badge.Regular
+              color={info.memberRecruiting ? 'text.primary' : 'text.secondary'}
+            >
+              {info.memberRecruitingText}
+            </Typo.Badge.Regular>
           </InfoItem>
           <InfoItem label={MSG_D04.INFO_DETAIL_IMAGES}>
             <Typo.Badge.Regular>{info.detailImageCountText}</Typo.Badge.Regular>

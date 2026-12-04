@@ -56,6 +56,20 @@ describe('performance-detail-display', () => {
     expect(info.description).toBeNull();
   });
 
+  it('단원 모집 중 값을 "모집 중"/"모집 안 함" 으로 가공한다', () => {
+    // Act
+    const off = toPerformanceInfoDisplay(performance);
+    const on = toPerformanceInfoDisplay({
+      ...performance,
+      memberRecruiting: true,
+    });
+    // Assert
+    expect(off.memberRecruiting).toBe(false);
+    expect(off.memberRecruitingText).toBe('모집 안 함');
+    expect(on.memberRecruiting).toBe(true);
+    expect(on.memberRecruitingText).toBe('모집 중');
+  });
+
   it('반 행의 마감일이 없으면 "-", 상태는 라벨과 tone 으로 가공한다', () => {
     const row = toClassRowDisplay({
       id: 'c1',

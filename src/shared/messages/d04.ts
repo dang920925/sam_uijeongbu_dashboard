@@ -31,6 +31,9 @@ export const MSG_D04 = {
   INFO_DETAIL_IMAGES: '상세 이미지',
   /** 포스터 없음 자리 aria-label — designer W3 신규(사용자 확정 2026-11-19 "제안 문구 그대로") */
   NO_POSTER: '포스터 없음',
+  /** recruiting-switch SCR-RS2 — 정보 카드 "단원 모집 중" 값 design "모집 중"/"모집 안 함"(제안) */
+  INFO_RECRUITING_ON: '모집 중',
+  INFO_RECRUITING_OFF: '모집 안 함',
 
   /** "반(Class) 관리" 카드 — PerformanceDetail.tsx:230-247 */
   CLASS_TITLE: '반(Class) 관리',

@@ -12,11 +12,12 @@ describe('validatePerformanceForm', () => {
     );
   });
 
-  it('새 공연 기본값은 연극·예정·노출 켬이다', () => {
+  it('새 공연 기본값은 연극·예정·노출 켬·단원 모집 끔이다', () => {
     expect(EMPTY_PERFORMANCE_FORM).toMatchObject({
       type: 'PLAY',
       status: 'UPCOMING',
       isVisible: true,
+      memberRecruiting: false,
     });
   });
 });

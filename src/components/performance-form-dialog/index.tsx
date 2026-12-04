@@ -2,7 +2,8 @@
 
 // ----------------------------------------------------------------------
 // PerformanceFormDialog — 공연 추가(SCR-D03)·공연 수정(SCR-D04) 공용 폼(design "D03 필드와 같음").
-// 공연 제목 * → 타입 *·상태 *(sm↑ 2열) → 설명 → [D5] 포스터(1장) → 상세 이미지(여러 장·순서) → 홈페이지 노출.
+// 공연 제목 * → 타입 *·상태 *(sm↑ 2열) → 설명 → [D5] 포스터(1장) → 상세 이미지(여러 장·순서) → 홈페이지 노출
+// → 단원 모집 중 + 도움말(recruiting-switch SCR-RS1).
 // 사진이 있어 wide(640). 업로드 중에는 제출 버튼을 막는다(designer dialog-add-uploading).
 // 제출 실패 문구는 다이얼로그 안(errorMessage).
 // ----------------------------------------------------------------------
@@ -214,6 +215,12 @@ function PerformanceFormBody({
         label={MSG_COMMON.VISIBLE_LABEL}
         checked={form.isVisible}
         onChange={(isVisible) => setForm({ ...form, isVisible })}
+      />
+      <SwitchField
+        label={MSG_PERF_FORM.MEMBER_RECRUITING}
+        checked={form.memberRecruiting}
+        onChange={(memberRecruiting) => setForm({ ...form, memberRecruiting })}
+        helperText={MSG_PERF_FORM.MEMBER_RECRUITING_HELP}
       />
     </AdminDialog>
   );

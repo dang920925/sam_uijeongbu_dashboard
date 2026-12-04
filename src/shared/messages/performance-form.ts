@@ -14,6 +14,10 @@ export const MSG_PERF_FORM = {
   DESCRIPTION_PH: '공연 설명 입력',
   POSTER: '포스터 이미지',
   DETAIL_IMAGES: '상세 이미지',
+  /** recruiting-switch SCR-RS1 — 라벨 design [S-code-rs-04], 도움말 "(사용자 문구)" */
+  MEMBER_RECRUITING: '단원 모집 중',
+  MEMBER_RECRUITING_HELP:
+    "켜면 홈페이지 단원 등록 상담의 '참가해 보고 싶은 작품'에 표시돼요.",
   /** 생성 실패 — 현행 Performances.tsx:188 */
   CREATE_FAILED: '공연 생성 중 오류가 발생했습니다',
 } as const;
