@@ -1,7 +1,7 @@
 'use client';
 
 // ----------------------------------------------------------------------
-// 공연 표(md↑) / 카드 리스트(xs) — 열: 공연명(+포스터 썸네일) · 타입 · 상태 · 노출 · 등록일 · ›.
+// 공연 표(md↑) / 카드 리스트(xs) — 열: 공연명(+포스터 썸네일) · 타입 · 상태 · 노출 · 모집 · 등록일 · ›.
 // 행 전체가 클릭·키보드(Enter·Space)로 상세(SCR-D04)를 연다(DataTable).
 // ----------------------------------------------------------------------
 import { DataTable, type DataTableColumn } from '@/src/components/data-table';
@@ -9,6 +9,7 @@ import { Iconify } from '@/src/components/iconify';
 import { Label } from '@/src/components/label';
 import { Typo } from '@/src/components/typo';
 import { PerformanceListCard } from '@/src/sections/performance-list/components/performance-list-card';
+import { PerformanceListRecruiting } from '@/src/sections/performance-list/components/performance-list-recruiting';
 import { PerformanceListThumb } from '@/src/sections/performance-list/components/performance-list-thumb';
 import { PerformanceListVisibility } from '@/src/sections/performance-list/components/performance-list-visibility';
 import type { PerformanceListRow } from '@/src/sections/performance-list/utils/to-performance-list-rows';
@@ -44,6 +45,11 @@ const COLUMNS: DataTableColumn<PerformanceListRow>[] = [
         label={row.visibilityLabel}
       />
     ),
+  },
+  {
+    key: 'recruiting',
+    header: MSG_D03.COL_RECRUITING,
+    render: (row) => <PerformanceListRecruiting label={row.recruitingLabel} />,
   },
   {
     key: 'created',

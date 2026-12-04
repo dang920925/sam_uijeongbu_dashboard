@@ -12,6 +12,9 @@ export const MSG_D03 = {
   COL_TYPE: '타입',
   COL_STATUS: '상태',
   COL_VISIBLE: '노출',
+  /** recruiting-switch SCR-RS3 — "노출" 다음 열 "모집"·켬 표시 "모집 중"(design 제안, 끔 = 빈칸) */
+  COL_RECRUITING: '모집',
+  RECRUITING: '모집 중',
   COL_CREATED: '등록일',
   /** 빈 — Performances.tsx:113 */
   EMPTY: '등록된 공연이 없습니다',

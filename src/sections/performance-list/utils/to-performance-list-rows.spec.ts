@@ -56,4 +56,14 @@ describe('toPerformanceListRows', () => {
     expect(hiddenRow.visibilityLabel).toBe('비노출');
     expect(hiddenRow.posterImageUrl).toBe('https://example.test/poster.png');
   });
+
+  it('단원 모집 중이 켜진 작품만 "모집 중" 라벨을 갖고 꺼진 작품은 null 이다', () => {
+    // Arrange
+    const on = { ...BASE, id: 'p2', memberRecruiting: true };
+    // Act
+    const [offRow, onRow] = toPerformanceListRows([BASE, on]);
+    // Assert
+    expect(onRow.recruitingLabel).toBe('모집 중');
+    expect(offRow.recruitingLabel).toBeNull();
+  });
 });
